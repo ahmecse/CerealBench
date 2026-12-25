@@ -1,6 +1,0 @@
-3.12.3 (main, Dec 15 2026, 18:28:39) [GCC 13.3.0]
-Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.39
-torch 2.11.0+cu128 torch_cuda 12.8 cuda_available True
-gpu NVIDIA GeForce RTX 4060 Ti compute_capability 8.9 memory_GB 8.0
-triton 3.6.0
-faiss 1.16.1

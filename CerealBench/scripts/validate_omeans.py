@@ -21,7 +21,7 @@ from cerealbench.omeans_cpu import OmeansCPU, make_schedule
 
 def main() -> None:
     configure_faiss_threads()
-    path = RESULTS.parent / "vendor" / "faiss-omeans" / "contrib" / "o_means" / "schedule.py"
+    path = RESULTS.parent / "gpu" / "o_means_ref" / "schedule.py"
     spec = importlib.util.spec_from_file_location("reference_omeans_schedule", path)
     ref = importlib.util.module_from_spec(spec)
     assert spec.loader is not None

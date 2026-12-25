@@ -1,9 +1,8 @@
-"""Checks for the hierarchical dendrogram assets and optional GPU reference."""
+"""Checks for the official GPU reference assets and the FAISS compatibility shim."""
 
 from __future__ import annotations
 
 import hashlib
-import json
 import py_compile
 import sys
 import unittest
@@ -11,39 +10,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-
-import numpy as np
-
-from cerealbench.data import prepare_data
-from cerealbench.metrics import adjusted_rand_score
-
-
-class TestHierarchyAssets(unittest.TestCase):
-    def test_dendrogram_artifacts_agree_with_ward_table(self) -> None:
-        result_path = ROOT / "results" / "hierarchical_analysis.json"
-        self.assertTrue(result_path.exists(), "run scripts/make_hierarchical_plots.py first")
-        result = json.loads(result_path.read_text(encoding="utf-8"))
-        self.assertEqual(result["k"], 6)
-        self.assertEqual(result["n"], 77)
-        ward = next(r for r in result["linkages"] if r["linkage"] == "ward")
-        self.assertEqual(ward["cluster_sizes"], [22, 19, 17, 11, 5, 3])
-        self.assertEqual(ward["ward_sklearn_ari"], 1.0)
-        self.assertAlmostEqual(ward["cut_height"], 1.8861964109897695, places=10)
-        for name in ("fig_ward_dendrogram.pdf", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.pdf", "fig_linkage_dendrograms.png", "ward_dendrogram_highres.png"):
-            p = ROOT / "figures" / name
-            self.assertTrue(p.exists() and p.stat().st_size > 10_000, name)
-        for name in ("fig_ward_dendrogram.pdf", "fig_linkage_dendrograms.pdf"):
-            self.assertTrue((ROOT / "paper" / "figures" / name).exists())
-
-    def test_saved_ward_assignments_match_dendrogram_cut(self) -> None:
-        # Ward cluster ids from the new dendrogram assignments should reproduce
-        # the saved linkage table's partition exactly (ARI=1).
-        import pandas as pd
-
-        assign = pd.read_csv(ROOT / "results" / "hierarchical_assignments.csv")
-        ref = np.load(ROOT / "results" / "linkage_labels.npz")["ward"].astype(int)
-        self.assertEqual(len(assign), 77)
-        self.assertAlmostEqual(adjusted_rand_score(ref, assign["ward_cluster"].to_numpy()), 1.0)
 
 
 class TestGPUReferenceAssets(unittest.TestCase):
@@ -79,7 +45,7 @@ class TestGPUReferenceAssets(unittest.TestCase):
             py_compile.compile(str(ROOT / rel), doraise=True)
 
     def test_gpu_preflight_fails_cleanly_on_cpu_host(self) -> None:
-        # This test host has no torch/CUDA.  The preflight must not raise an
+        # This test host has no torch/CUDA. The preflight must not raise an
         # uncaught traceback; it reports a clear message and exits with 2.
         import importlib.util
         import subprocess

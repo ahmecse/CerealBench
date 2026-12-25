@@ -333,6 +333,32 @@ pre code { font-size: .74rem; }
 .footer-links a:hover { color: #fff; text-decoration: underline; }
 .footer-fine { flex-basis: 100%; border-top: 1px solid rgba(255,255,255,.13); padding-top: 16px; font-size: .72rem !important; line-height: 1.6; }
 
+/* Compact project-page layout (fits within two printed pages) */
+.hero { padding: 28px 24px 20px; gap: 24px; }
+h1 { font-size: clamp(2.9rem, 6vw, 4.4rem); margin: 0 0 14px; }
+.hero-subtitle { font-size: 1.3rem; margin: 0 0 12px; }
+.hero-lead { font-size: .96rem; margin: 0 0 14px; }
+.byline { margin: 0 0 14px; }
+.hero-status { margin: 14px 0 0; }
+.paper-section { padding: 40px 24px 14px; }
+.section-heading { margin-bottom: 18px; }
+.section-kicker { margin: 0 0 5px; }
+h2 { font-size: 1.5rem; margin: 0 0 8px; }
+.figure-grid, .hierarchy-grid { grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 10px; }
+.figure-card img { max-height: 300px; object-fit: contain; }
+.figure-card figcaption { font-size: .75rem; padding: 8px 2px 0; }
+.callout-row { margin: 16px 0 10px; gap: 12px; }
+.callout { padding: 14px 13px; }
+.callout-num { font-size: 1.5rem; margin-bottom: 5px; }
+.artifact-grid { gap: 12px; margin-bottom: 10px; }
+.artifact-card { padding: 18px 16px; }
+.artifact-card p { font-size: .78rem; }
+.gpu-section { margin-top: 0; padding: 36px 24px 40px; }
+.gpu-head { margin-bottom: 16px; }
+.gpu-copy > p { font-size: .9rem; }
+.cite-section { padding-bottom: 36px; }
+.site-footer { padding: 24px 24px 20px; }
+
 /* Responsive */
 @media (max-width: 980px) {
   .site-nav { gap: 13px; font-size: .8rem; }

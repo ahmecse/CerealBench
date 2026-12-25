@@ -30,7 +30,7 @@ from cerealbench.omeans_cpu import (
 
 
 def _load_reference_schedule():
-    path = ROOT / "vendor" / "faiss-omeans" / "contrib" / "o_means" / "schedule.py"
+    path = ROOT / "gpu" / "o_means_ref" / "schedule.py"
     if not path.exists():
         return None
     spec = importlib.util.spec_from_file_location("reference_omeans_schedule", path)

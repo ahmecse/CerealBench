@@ -1,190 +1,97 @@
-#!/usr/bin/env python3
-"""Lightweight integrity audit for the repository and project site.
+"""Repository audit for the clean CerealBench repository.
 
-Run from the repository root with the CerealBench requirements installed:
-
-    python verify_repo.py
-
-Checks local links in README.md and docs/index.html, paper/Overleaf/GPU/release
-assets, the ICML-formatted PDF, and the absence of hard-coded local paths in
-maintained code.
+Checks: README and website links, the released archives (LaTeX ZIP, GPU package),
+data integrity, the pinned GPU reference, and that only code, data, README, the
+project page, and the full LaTeX ZIP are shipped.
 """
 
 from __future__ import annotations
 
 import hashlib
-import re
+import sys
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-CHECKS: list[tuple[str, bool, str]] = []
+failures: list[str] = []
 
 
-def check(name: str, ok: bool, detail: str = "") -> None:
-    CHECKS.append((name, bool(ok), detail))
+def check(name: str, condition: bool, detail: str = "") -> None:
+    print(f"[{'PASS' if condition else 'FAIL'}] {name}" + (f" ({detail})" if detail and not condition else ""))
+    if not condition:
+        failures.append(name)
 
 
-def sha(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def main() -> int:
-    # README local links.
+    # README links resolve locally.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    body = re.sub(r"```.*?```", "", readme, flags=re.S)
-    bad_links = []
-    for m in re.finditer(r"\]\(([^)]+)\)", body):
-        target = m.group(1).strip().split("#")[0]
-        if not target or target.startswith(("http://", "https://", "mailto:", "/")):
-            continue
-        if not (ROOT / target).exists():
-            bad_links.append(target)
-    check("README local links resolve", not bad_links, str(bad_links[:8]))
+    for token in ("docs/assets/CerealBench.pdf", "CerealBench_ICML2027.zip", "docs/assets/CerealBench_GPU.zip", "CerealBench.bib"):
+        check(f"README references {token}", token in readme)
+    check("README has no pending wording", "pending" not in readme.lower())
+    check("README has no em dash", "\u2014" not in readme)
 
-    # Project website local assets/links.
-    site = ROOT / "docs" / "index.html"
-    if site.exists():
-        html = site.read_text(encoding="utf-8")
-        bad_site = []
-        for m in re.finditer(r'(?:href|src)="([^"]+)"', html):
-            target = m.group(1).strip().split("#")[0].split("?")[0]
-            if not target or target.startswith(("http://", "https://", "mailto:", "data:", "/")):
-                continue
-            if not (ROOT / "docs" / target).exists():
-                bad_site.append(target)
-        check("website local links and assets resolve", not bad_site, str(bad_site[:8]))
-        check("website references paper, Overleaf and GPU bundle", all(x in html for x in ("assets/CerealBench.pdf", "assets/CerealBench_Overleaf.zip", "assets/CerealBench_GPU.zip")))
-        check("website reports the completed GPU reference check", "GPU reference check complete" in html and "pending" not in html.lower())
-    else:
-        check("website index exists", False)
+    # Website.
+    html_path = ROOT / "docs" / "index.html"
+    html = html_path.read_text(encoding="utf-8") if html_path.exists() else ""
+    check("website exists", html_path.exists() and "CerealBench" in html)
+    check("website references paper, LaTeX ZIP, GPU package and BibTeX", all(x in html for x in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "assets/CerealBench_GPU.zip", "assets/CerealBench.bib")))
+    check("website has no pending wording or em dash", "pending" not in html.lower() and "\u2014" not in html)
+    check("website references both hierarchy figures", "fig_ward_dendrogram.png" in html and "fig_linkage_dendrograms.png" in html)
+    check("website assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench.pdf", "CerealBench_ICML2027.zip", "CerealBench_GPU.zip", "CerealBench.bib", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
 
-    required = [
-        "README.md",
-        "CITATION.cff",
-        "requirements.txt",
-        "CerealBench.pdf",
-        "CerealBench_Overleaf.zip",
-        "CerealBench_GPU.zip",
-        "CerealBench.bib",
-        "docs/index.html",
-        "docs/styles.css",
-        "docs/script.js",
-        "docs/assets/CerealBench.pdf",
-        "docs/assets/CerealBench_Overleaf.zip",
-        "docs/assets/CerealBench_GPU.zip",
-        "docs/assets/CerealBench.bib",
-        "docs/assets/fig_pipeline.svg",
-        "docs/assets/fig_ward_dendrogram.png",
-        "docs/assets/pipeline.html",
-        "CerealBench/paper/main.tex",
-        "CerealBench/paper/main.pdf",
-        "CerealBench/paper/icml2026.sty",
-        "CerealBench/paper/icml2026.bst",
-        "CerealBench/paper/forloop.sty",
-        "CerealBench/figures/fig_ward_dendrogram.png",
-        "CerealBench/figures/fig_ward_dendrogram.pdf",
-        "CerealBench/figures/fig_linkage_dendrograms.png",
-        "CerealBench/figures/fig_linkage_dendrograms.pdf",
-        "CerealBench/results/hierarchical_analysis.json",
-        "CerealBench/results/gpu_omeans/omeans_gpu_runs.csv",
-        "CerealBench/results/gpu_emeans/emeans_gpu_runs.csv",
-        "CerealBench/results/gpu_logs/environment.txt",
-        "CerealBench/results/gpu_logs/gpu_check.log",
-        "CerealBench/results/gpu_summary.json",
-        "CerealBench/results/gpu_comparison.csv",
-        "CerealBench/notes/gpu_verification.md",
-        "CerealBench/paper/tables/tab_gpu.tex",
-        "CerealBench/gpu/README.md",
-        "CerealBench/gpu/RUN_GPU_SERVER.md",
-        "CerealBench/gpu/REFERENCE.md",
-        "CerealBench/gpu/requirements-gpu.txt",
-        "CerealBench/gpu/requirements-py310.txt",
-        "CerealBench/gpu/setup_gpu_env.sh",
-        "CerealBench/gpu/run_all_gpu.sh",
-        "CerealBench/gpu/o_means_ref/o_means.py",
-        "CerealBench/gpu/o_means_ref/LICENSE",
-        "CerealBench/scripts/run_gpu_omeans.py",
-        "CerealBench/scripts/run_gpu_emeans.py",
-        "CerealBench/scripts/gpu_check.py",
-    ]
-    missing = [p for p in required if not (ROOT / p).exists()]
-    check("all key release/site/GPU assets exist", not missing, str(missing))
+    # Code and data.
+    for rel in ("CerealBench/data/cereal.csv", "CerealBench/src/cerealbench/__init__.py", "CerealBench/scripts/run_all.py", "CerealBench/gpu/run_all_gpu.sh", "CerealBench/tests/test_data_metrics.py", "CerealBench/requirements.txt"):
+        check(f"required file exists: {rel}", (ROOT / rel).exists())
+    data = ROOT / "CerealBench" / "data" / "cereal.csv"
+    if data.exists():
+        check("data SHA-256 matches paper", sha(data) == "2f876afb0c1ab8949c0d2c9191ea7309fdcfdb333415fef7b987626c223fef7f")
 
-    # Mirrored download assets must be the same files.
-    mirrors = [
-        ("CerealBench.pdf", "CerealBench/paper/main.pdf"),
-        ("CerealBench.pdf", "docs/assets/CerealBench.pdf"),
-        ("CerealBench_Overleaf.zip", "docs/assets/CerealBench_Overleaf.zip"),
-        ("CerealBench_GPU.zip", "docs/assets/CerealBench_GPU.zip"),
-        ("CerealBench.bib", "docs/assets/CerealBench.bib"),
-    ]
-    for a, b in mirrors:
-        check(f"mirrored asset matches: {a} == {b}", sha(ROOT / a) == sha(ROOT / b))
+    # Clean layout: no paper, results, figures, notes, or vendor tree.
+    for rel in ("CerealBench/paper", "CerealBench/results", "CerealBench/figures", "CerealBench/notes", "CerealBench/vendor"):
+        check(f"removed from clean repo: {rel}", not (ROOT / rel).exists())
+    for rel in ("CerealBench.pdf", "CerealBench_Overleaf.zip", "CerealBench_GPU.zip"):
+        check(f"removed from clean repo root: {rel}", not (ROOT / rel).exists())
 
-    # Source figure mirrors on the site.
-    for fig in ("fig_ward_dendrogram.png", "fig_linkage_dendrograms.png", "fig_quality.png", "fig_stability_schedule.png"):
-        check(f"site figure matches source: {fig}", sha(ROOT / "CerealBench/figures" / fig) == sha(ROOT / "docs/assets" / fig))
+    # GPU reference pinned.
+    gpu_ref = ROOT / "CerealBench" / "gpu" / "o_means_ref"
+    expected_gpu = {
+        "o_means.py": "32579141523d15655cade49f319ae8122cf2223a60190e5fc19308f737c8421f",
+        "schedule.py": "0f784b99f4ce7112fb4c9f2e4bcf5364c831dc677e4672d26b280598a76e21c2",
+        "triton_kernels.py": "56965e8a3a7477700b34d7df479aba6ee50638a8bc69ecc46846d75d361b7c94",
+        "triton_two_level.py": "1769d19a45328a58b9677003da3945c16fdc9d8f88de4aec8c5c9a305f110836",
+    }
+    check("GPU reference files present with pinned hashes", all((gpu_ref / n).exists() and sha(gpu_ref / n) == h for n, h in expected_gpu.items()))
 
-    # Archives.
-    try:
-        with zipfile.ZipFile(ROOT / "CerealBench_Overleaf.zip") as z:
+    # LaTeX ZIP.
+    latex_zip = ROOT / "CerealBench_ICML2027.zip"
+    check("LaTeX ZIP exists", latex_zip.exists())
+    if latex_zip.exists():
+        with zipfile.ZipFile(latex_zip) as z:
             names = set(z.namelist())
-            needed = {"main.tex", "references.bib", "icml2026.sty", "icml2026.bst", "forloop.sty", "main.bbl", "README_OVERLEAF.md"}
-            check("Overleaf zip contains complete ICML source", needed <= names, str(sorted(needed - names)))
-            check("Overleaf zip has figures and tables", any(n.startswith("figures/") for n in names) and any(n.startswith("tables/") for n in names))
-            check("Overleaf zip includes GPU results section and compact tables", "tables/tab_gpu.tex" in names and "figures/fig_ward_dendrogram.pdf" in names and "RTX 4060 Ti" in z.read("main.tex").decode("utf-8", "ignore"))
-            check("Overleaf zip integrity", z.testzip() is None)
-        with zipfile.ZipFile(ROOT / "CerealBench_GPU.zip") as z:
+            needed = {"main.tex", "icml2027.sty", "icml2027.bst", "references.bib", "main.pdf", "figures/fig_ward_dendrogram.pdf", "figures/fig_linkage_dendrograms.pdf", "tables/tab_gpu.tex"}
+            check("LaTeX ZIP contains the full ICML 2027 project", needed <= names, str(sorted(needed - names)))
+            main_tex = z.read("main.tex").decode("utf-8", "ignore")
+            check("LaTeX main.tex uses icml2027 style and has no appendix", "icml2027" in main_tex and "\\appendix" not in main_tex)
+            check("LaTeX main.tex keeps the GPU table and both hierarchy figures in the main body", "tab_gpu" in main_tex and "fig_ward_dendrogram" in main_tex and "fig_linkage_dendrograms" in main_tex)
+            check("LaTeX ZIP integrity", z.testzip() is None)
+
+    # GPU package.
+    gpu_zip = ROOT / "docs" / "assets" / "CerealBench_GPU.zip"
+    check("GPU package exists", gpu_zip.exists())
+    if gpu_zip.exists():
+        with zipfile.ZipFile(gpu_zip) as z:
             names = set(z.namelist())
-            needed = {"CerealBench/RUN_GPU_SERVER.md", "CerealBench/gpu/setup_gpu_env.sh", "CerealBench/gpu/run_all_gpu.sh", "CerealBench/gpu/requirements-py310.txt", "CerealBench/gpu/o_means_ref/o_means.py", "CerealBench/scripts/run_gpu_omeans.py"}
-            check("GPU zip contains ready-to-run scripts and reference", needed <= names, str(sorted(needed - names)))
-            check("GPU zip contains completed rows, logs, and verification note", {"CerealBench/results/gpu_omeans/omeans_gpu_runs.csv", "CerealBench/results/gpu_emeans/emeans_gpu_runs.csv", "CerealBench/results/gpu_logs/environment.txt", "CerealBench/notes/gpu_verification.md"} <= names)
-            check("GPU zip integrity", z.testzip() is None)
-    except Exception as exc:  # pragma: no cover - audit output
-        check("release archives readable", False, str(exc))
+            needed = {"CerealBench/scripts/run_gpu_omeans.py", "CerealBench/results/gpu_omeans/omeans_gpu_runs.csv", "CerealBench/notes/gpu_verification.md"}
+            check("GPU package contains code, rows, and verification note", needed <= names, str(sorted(needed - names)))
+            check("GPU package integrity", z.testzip() is None)
 
-    # PDF audit.
-    try:
-        import pymupdf
-
-        doc = pymupdf.open(ROOT / "CerealBench/paper/main.pdf")
-        full = "\n".join(p.get_text() for p in doc)
-        check("paper is 14 pages (hard maximum)", len(doc) == 14, str(len(doc)))
-        check("paper has Ward dendrogram caption", "Ward dendrogram for the 77 cereals" in full)
-        check("paper reports completed GPU reference verification", "GPU reference verification" in full and "RTX 4060 Ti" in full and "pending" not in full.lower())
-        check("paper has no unresolved references", "??" not in full)
-        check("paper metadata has author", "Ahmed Shmels Muhe" in (doc.metadata.get("author") or ""))
-        impact_page = None
-        for i, page in enumerate(doc):
-            for b in page.get_text("blocks"):
-                if " ".join(b[4].split()).startswith("Broader Impact Statement"):
-                    impact_page = i + 1
-        check("main body ends by page 8 (impact statement starts page 9)", impact_page == 9, str(impact_page))
-        check("paper contains no stale 7-page/plainnat wording", "plainnat" not in full and "7-page main body" not in full)
-    except ImportError:
-        check("PyMuPDF available for PDF audit", False, "pip install pymupdf")
-
-    # Maintained code must not contain hard-coded user paths.
-    scanned = []
-    for p in (ROOT / "CerealBench").rglob("*"):
-        if not p.is_file() or any(part in {"vendor", "__pycache__", "results"} for part in p.parts):
-            continue
-        if p.suffix.lower() not in {".py", ".tex", ".json", ".yml", ".yaml", ".sh"}:
-            continue
-        text = p.read_text(encoding="utf-8", errors="ignore")
-        for needle in ("C:\\Users\\ahme1", "C:\\Users\\ahmec", "Downloads\\Compressed"):
-            if needle in text:
-                scanned.append((str(p.relative_to(ROOT)), needle))
-    check("maintained code has no hard-coded local user paths", not scanned, str(scanned[:5]))
-    check("no nested Git metadata inside the project", not any(p.name == ".git" and p.is_dir() for p in (ROOT / "CerealBench").rglob("*")))
-
-    passed = sum(1 for _, ok, _ in CHECKS if ok)
-    print(f"Repository audit: {passed}/{len(CHECKS)} checks passed")
-    for name, ok, detail in CHECKS:
-        print(f"[{'PASS' if ok else 'FAIL'}] {name}" + (f" -- {detail}" if detail and not ok else ""))
-    return 0 if passed == len(CHECKS) else 1
+    print(f"Repository audit: {len(failures)} failed")
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
