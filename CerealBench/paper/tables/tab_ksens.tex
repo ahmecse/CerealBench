@@ -1,0 +1,19 @@
+\begin{table*}[t]
+\centering
+\caption{Exploratory $k$-sensitivity: mean SSE over 30 shared seeds (lower is better). The pre-specified benchmark uses $k=6$. At $k=3,4$ e-means has lower mean SSE than Ward; from $k=5$ onward Ward has the lowest mean SSE.}
+\label{tab:ksens}
+\footnotesize
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$k$ & $k$-means (random) & $k$-means++ & e-means & o-means$^\dagger$ & Ward \\
+\midrule
+3 & 23.289 & 23.164 & 22.161 & 22.481 & 22.812 \\
+4 & 18.940 & 19.422 & 18.085 & 18.592 & 18.210 \\
+5 & 16.304 & 16.355 & 15.572 & 15.855 & 14.979 \\
+6 & 14.458 & 13.831 & 13.547 & 13.684 & 12.705 \\
+8 & 11.630 & 10.533 & 10.554 & 10.873 & 10.186 \\
+10 & 9.719 & 8.686 & 8.480 & 8.946 & 8.450 \\
+\bottomrule
+\end{tabular}
+\end{table*}

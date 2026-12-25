@@ -1,0 +1,61 @@
+cff-version: 1.2.0
+message: "If you use this benchmark, please cite the updated paper and the underlying methods/dataset."
+title: "CerealBench: A Small-Data Benchmark of e-means, o-means, k-means, and Ward Clustering"
+type: software
+authors:
+  - family-names: Muhe
+    given-names: Ahmed Shmels
+    email: ahmecse@qq.com
+    affiliation: "School of Software Technology, Dalian University of Technology, Dalian, China"
+version: 2.0.0
+date-released: 2026-12-25
+url: "https://github.com/ahmecse/CerealBench"
+repository-code: "https://github.com/ahmecse/CerealBench"
+preferred-citation:
+  type: preprint
+  title: "CerealBench: A Small-Data Benchmark of e-means, o-means, k-means, and Ward Clustering"
+  authors:
+    - family-names: Muhe
+      given-names: Ahmed Shmels
+  year: 2026
+  url: "https://ahmecse.github.io/CerealBench/assets/CerealBench.pdf"
+references:
+  - type: software
+    title: "e-means: outperforming k-means (in one-tenth the epochs)"
+    authors:
+      - family-names: Bessa
+        given-names: Swann
+      - family-names: Mazaré
+        given-names: Pierre-Emmanuel
+      - family-names: Szilvasy
+        given-names: Gergely
+      - family-names: Cabannes
+        given-names: Loic
+      - family-names: Touvron
+        given-names: Hugo
+      - family-names: Picard
+        given-names: David
+      - family-names: Douze
+        given-names: Matthijs
+      - family-names: Jégou
+        given-names: Hervé
+    year: 2026
+    url: "https://arxiv.org/abs/2611.09501"
+  - type: software
+    title: "o-means: e-means with a two-level assignment"
+    authors:
+      - family-names: Bajaj
+        given-names: Rahul
+      - family-names: Nupur
+        given-names: Jaya
+      - family-names: Garg
+        given-names: Anuj
+    year: 2026
+    url: "https://github.com/owlgebra-ai/faiss/tree/main/contrib/o_means"
+  - type: dataset
+    title: "80 Cereals"
+    authors:
+      - family-names: Crawford
+        given-names: Chris
+    year: 2018
+    url: "https://www.kaggle.com/datasets/crawford/80-cereals"

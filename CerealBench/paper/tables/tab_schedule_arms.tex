@@ -1,0 +1,17 @@
+\begin{table*}[t]
+\centering
+\caption{Two-by-two batch-law ablation over 100 shared seeds. Both implementations use the same initial centres per seed; at $k=6$ the o-means port uses exact dense assignment.}
+\label{tab:schedule_arms}
+\footnotesize
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Arm & $B$ & $\alpha_0$ & Upd. & Splits & SSE mean (SD) & Silh.\ mean (SD) \\
+\midrule
+e-means, quality & 1 & 0.0431 & 385 & 9.08 & 13.508 (0.647) & 0.286 (0.028) \\
+e-means, throughput & 8 & 0.2802 & 50 & 1.63 & 13.218 (0.694) & 0.292 (0.029) \\
+o-means$^\dagger$, quality & 1 & 0.0431 & 385 & 4.10 & 13.600 (0.868) & 0.273 (0.044) \\
+o-means$^\dagger$, throughput & 8 & 0.2802 & 50 & 0.73 & 13.773 (1.124) & 0.267 (0.052) \\
+\bottomrule
+\end{tabular}
+\end{table*}

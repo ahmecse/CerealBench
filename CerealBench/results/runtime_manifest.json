@@ -1,0 +1,37 @@
+{
+  "comparability_notes": "e-means is the FAISS CPU reference implementation; o-means is the NumPy CPU port (not CUDA/Triton). Absolute times are host- and implementation-specific and must not be read as an algorithm-speed comparison against the GPU o-means reference.",
+  "environment": {
+    "faiss_cpu": "1.16.1",
+    "machine": "AMD64",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "processor": "Intel64 Family 6 Model 142 Stepping 9, GenuineIntel",
+    "python": "3.14.8",
+    "scikit_learn": "1.8.0",
+    "scipy": "1.18.1",
+    "threads": {
+      "faiss": 1,
+      "mkl": "1",
+      "omp": "1",
+      "openblas": "1"
+    }
+  },
+  "excludes": [
+    "CSV loading",
+    "imputation",
+    "Min-Max scaling",
+    "metric evaluation"
+  ],
+  "experiment": "single_threaded_runtime",
+  "fit_call": "cerealbench.methods.fit_method(method, X, seed=0, k=6) on primary 77x9 matrix",
+  "includes": [
+    "model construction",
+    "training",
+    "final centroid recomputation in FitResult"
+  ],
+  "measured_fits": 120,
+  "threads": 1,
+  "warmup_fits": 8
+}

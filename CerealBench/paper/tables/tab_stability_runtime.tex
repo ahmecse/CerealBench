@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\caption{Stability and single-threaded runtime. Entries are means with 95\% bootstrap intervals. \emph{Seed stability}: mean pairwise ARI across all $\binom{100}{2}=4{,}950$ pairs of the 100 full-data runs (stochastic methods only; Ward is deterministic). \emph{Subsample stability}: mean pairwise ARI between 100 fits on random 62-cereal subsets, scored on shared in-bag rows. \emph{Full-data agreement}: mean ARI between each subset fit and the full-data seed-0 partition. Runtime is the median [IQR] of 120 warm fits in milliseconds; $^\dagger$CPU port, not the CUDA/Triton reference. See Appendix~\ref{app:runtime} for scope and caveats.}
+\label{tab:stability_runtime}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Method & Seed stability & Subsample stability & Full-data agreement & Runtime (ms) \\
+\midrule
+$k$-means (random) & 0.588 [0.560, 0.623] & 0.583 [0.560, 0.614] & 0.600 [0.578, 0.622] & 1.56 [1.51, 1.69] \\
+$k$-means++ & 0.648 [0.625, 0.677] & 0.644 [0.612, 0.685] & 0.759 [0.730, 0.788] & 2.64 [2.39, 2.97] \\
+e-means & 0.710 [0.686, 0.737] & 0.666 [0.646, 0.694] & 0.725 [0.697, 0.752] & 53.63 [53.29, 54.10] \\
+o-means$^\dagger$ & 0.657 [0.625, 0.696] & 0.636 [0.612, 0.668] & 0.742 [0.719, 0.765] & 13.35 [13.23, 13.54] \\
+Ward & -- & 0.761 [0.726, 0.798] & 0.848 [0.821, 0.874] & 0.79 [0.75, 0.89] \\
+\bottomrule
+\end{tabular}
+\end{table*}

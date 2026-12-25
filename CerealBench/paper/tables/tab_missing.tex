@@ -1,0 +1,16 @@
+\begin{table*}[t]
+\centering
+\caption{Missing-value sensitivity: mean SSE (SD) over 50 shared seeds under three pre-specified treatments of the $-1$ sentinel values and a consistent within-scenario Min--Max scaling. Values are not comparable across rows because the data/scaling changes; compare methods within a row. Ward has the lowest mean SSE and e-means the second-lowest in every scenario. $^\dagger$CPU port of o-means.}
+\label{tab:missing}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Treatment & $n$ & $k$-means (random) & $k$-means++ & e-means & o-means$^\dagger$ & Ward \\
+\midrule
+Median (primary) & 77 & 14.539 (1.251) & 13.887 (1.035) & 13.568 (0.663) & 13.693 (1.168) & 12.705 (0.000) \\
+Mean & 77 & 14.481 (1.304) & 13.925 (1.044) & 13.737 (0.799) & 13.828 (1.146) & 12.712 (0.000) \\
+Complete case & 74 & 13.401 (1.049) & 12.974 (1.015) & 12.661 (0.670) & 12.995 (1.020) & 11.859 (0.000) \\
+\bottomrule
+\end{tabular}
+\end{table*}

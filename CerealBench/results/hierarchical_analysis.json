@@ -1,0 +1,88 @@
+{
+  "d": 9,
+  "figures": [
+    "fig_ward_dendrogram.pdf",
+    "fig_ward_dendrogram.png",
+    "fig_linkage_dendrograms.pdf",
+    "fig_linkage_dendrograms.png",
+    "ward_dendrogram_highres.png"
+  ],
+  "k": 6,
+  "linkages": [
+    {
+      "cluster_sizes": [
+        22,
+        19,
+        17,
+        11,
+        5,
+        3
+      ],
+      "cophenetic_correlation": 0.5550275222261842,
+      "cut_height": 1.8861964109897695,
+      "linkage": "ward",
+      "min_cluster_size": 3,
+      "silhouette": 0.3131261057513823,
+      "sse": 12.705197114229879,
+      "ward_sklearn_ari": 1.0
+    },
+    {
+      "cluster_sizes": [
+        54,
+        11,
+        6,
+        3,
+        2,
+        1
+      ],
+      "cophenetic_correlation": 0.7932629985877512,
+      "cut_height": 0.9630422862357306,
+      "linkage": "average",
+      "min_cluster_size": 1,
+      "silhouette": 0.27090360888119275,
+      "sse": 18.115330862965745,
+      "ward_sklearn_ari": null
+    },
+    {
+      "cluster_sizes": [
+        39,
+        21,
+        9,
+        4,
+        3,
+        1
+      ],
+      "cophenetic_correlation": 0.683049161596637,
+      "cut_height": 1.3394003654353286,
+      "linkage": "complete",
+      "min_cluster_size": 1,
+      "silhouette": 0.25126440073610357,
+      "sse": 16.53578751692805,
+      "ward_sklearn_ari": null
+    },
+    {
+      "cluster_sizes": [
+        65,
+        5,
+        3,
+        2,
+        1,
+        1
+      ],
+      "cophenetic_correlation": 0.6765076279748709,
+      "cut_height": 0.6135517623261033,
+      "linkage": "single",
+      "min_cluster_size": 1,
+      "silhouette": 0.20013723323239532,
+      "sse": 22.697780597520385,
+      "ward_sklearn_ari": null
+    }
+  ],
+  "metric": "euclidean",
+  "n": 77,
+  "notes": [
+    "Coloured links lie entirely inside one of the six clusters; grey links merge clusters above the cut.",
+    "Ward cut assignments match scikit-learn AgglomerativeClustering (ARI=1) and the saved linkage table."
+  ],
+  "ward_cut_rule": "midpoint between the 6th and 5th largest Ward merge heights; yields exactly six clusters"
+}

@@ -1,0 +1,23 @@
+# Local environments
+.venv/
+.venv-gpu/
+__pycache__/
+*.pyc
+
+# Local build tools / previews
+CerealBench/tools/
+CerealBench/_preview/
+
+# Local GPU runs (CPU results remain tracked)
+CerealBench/results/gpu_omeans/
+CerealBench/results/gpu_emeans/
+
+# LaTeX intermediates
+CerealBench/paper/*.aux
+CerealBench/paper/*.log
+CerealBench/paper/*.out
+CerealBench/paper/*.blg
+
+# OS / editor
+.DS_Store
+Thumbs.db

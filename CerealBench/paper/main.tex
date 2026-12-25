@@ -1,0 +1,299 @@
+%%%%%%%% ICML 2026 PREPRINT — CerealBench %%%%%%%%
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{xspace}
+\usepackage{hyperref}
+
+% Official ICML 2026 style (version 2025-10-29), preprint mode.
+\usepackage[preprint]{icml2026}
+\hypersetup{
+  pdftitle={CerealBench: A Small-Data Benchmark of e-means, o-means, k-means, and Ward Clustering},
+  pdfauthor={Ahmed Shmels Muhe},
+  pdfsubject={Preprint: small-data clustering benchmark on the 80 Cereals dataset},
+  pdfkeywords={clustering, e-means, o-means, k-means++, Ward linkage, stability, small data}
+}
+
+\icmltitlerunning{CerealBench: A Small-Data Clustering Benchmark}
+
+\begin{document}
+
+\twocolumn[
+  \icmltitle{CerealBench: A Small-Data Benchmark of e-means, o-means, k-means, and Ward Clustering}
+
+  \begin{icmlauthorlist}
+    \icmlauthor{Ahmed Shmels Muhe}{dut}
+  \end{icmlauthorlist}
+
+  \icmlaffiliation{dut}{School of Software Technology, Dalian University of Technology, Dalian, China}
+  \icmlcorrespondingauthor{Ahmed Shmels Muhe}{ahmecse@qq.com}
+
+  \icmlkeywords{clustering, benchmark, e-means, o-means, k-means++, Ward linkage, stability, small data}
+
+  \vskip 0.25in
+]
+
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+Modern $k$-means variants are mostly validated on large embedding benchmarks, leaving their behavior on tiny, low-dimensional tabular data unclear. We introduce CerealBench, a reproducible benchmark on 77 breakfast cereals described by nine Min--Max-scaled nutritional features at $k=6$, comparing $k$-means with random initialization, $k$-means++, e-means, o-means, and Ward linkage across 100 shared initializations, linkage ablations, 100 data subsamples, and repeated timings. Ward attains the lowest mean SSE (12.705) and highest mean silhouette score (0.313), beating every stochastic method on average (Holm-adjusted $p<0.0001$). Among stochastic methods, e-means has the best mean SSE (13.508) and initialization stability (mean pairwise ARI 0.710), but its SSE advantage over o-means (13.773) and $k$-means++ (13.819) is not significant after multiplicity correction. Because the reference o-means trainer requires CUDA/Triton, we audit a CPU port of its training loop for the exact-assignment regime ($k=6$ probes all cells); o-means has the highest per-run chance of beating Ward (26\%) but a heavier bad tail. A restart analysis shows that 5--20 runs of stochastic methods can beat Ward's SSE, while Ward remains the strongest, fastest, and most stable single-run baseline on this host; we release code, checksums, and all per-run results.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+$k$-means minimizes within-cluster sum of squared Euclidean distances (SSE) and remains a default tool for exploratory clustering. Lloyd's alternating algorithm is simple and fast but sensitive to initialization \cite{lloyd1982least}; $k$-means++ seeding and repeated runs are standard remedies \cite{arthur2007kmeans,franti2019initialization}, and hierarchical agglomerative clustering with Ward linkage is a long-standing deterministic alternative \cite{ward1963hierarchical,murtagh2014wards}. Recently, e-means proposed an exponential-moving-average (EMA), mini-batch update rule with batch-size and step-size scaling laws, reporting lower losses than Lloyd's algorithm in roughly one-tenth of the epochs on large embedding benchmarks \cite{bessa2026emeans}. o-means extends that recipe with a two-level search over coarse groups of centroids and a recency-weighted closing mean, targeting very large $k$ on a single NVIDIA GPU \cite{owlgebra2026omeans}.
+
+The evidence for these newer methods is overwhelmingly from large-scale regimes: e-means evaluates on large embedding datasets, and the reference o-means documentation positions it for $k$ in the thousands to tens of thousands and $n$ from hundreds of thousands to millions, explicitly recommending e-means when $k$ is about $2{,}000$ or less or when a CPU is required \cite{bessa2026emeans,owlgebra2026omeans}. It is therefore unclear whether their default configurations help on a small, interpretable, low-dimensional table, and whether any gain survives comparison to a deterministic hierarchical baseline. This paper turns the project objective accompanying this work into an executable benchmark on the Kaggle ``80 Cereals'' data \cite{crawford2018cereals}: $n=77$ rows, nine nutritional features, $k=6$.
+
+We compare five pre-specified configurations: Lloyd's $k$-means with random initialization, Lloyd's $k$-means with $k$-means++ initialization, e-means with random initialization, o-means with its default configuration, and agglomerative clustering with Ward linkage. All methods receive the same Min--Max-scaled matrix. Our design fixes the weaknesses of a single-run comparison: stochastic configurations are evaluated over 100 initializations, the three random-initialized methods share the same six starting rows on each seed, every SSE is recomputed from final hard labels rather than taken from a library, partitions are assessed with label-invariant internal metrics, and stability is measured both across initializations and across data subsamples. We also vary the linkage criterion and test sensitivity to missing-value handling, epoch budget, and $k$.
+
+Four findings emerge. First, Ward is the strongest single-run baseline: lowest mean SSE (12.705) and highest mean silhouette (0.313), highest subsample stability (mean pairwise ARI 0.761), and the lowest measured runtime. Second, among stochastic methods e-means has the best mean SSE (13.508), mean silhouette (0.286), and seed stability (0.710), but after Holm correction its differences from o-means and $k$-means++ are not reliable; random-initialized $k$-means is reliably worse. Third, o-means is high-variance: it beats Ward's SSE in 26\% of runs (the best single-run rate among stochastic methods) but has the worst tail, with mean SSE 13.773. Fourth, default schedules matter: e-means' quality law yields $B=1$ and 385 updates, whereas o-means' throughput law yields $B=8$ and 50 updates. In an ablation, e-means beats o-means under throughput but not under quality, and forcing throughput improves e-means over its own default. These are small-regime effects, not evidence against the large-scale claims of either method.
+
+A central constraint is transparency. The reference o-means implementation at the pinned commit requires CUDA/Triton and refuses CPU tensors, whereas our host is CPU-only. We therefore implemented and audited a NumPy port of its training loop for the exact-assignment regime (Appendix~\ref{app:omeans}) rather than substituting a different algorithm or claiming GPU timings. At $k=6$, $\mathrm{nlist}=\mathrm{nprobe}=6$, so every cell and every centroid is scored; neither the reference nor the port approximates in this setting. Results marked o-means$^\dagger$ refer to this port, not GPU o-means; see Section~\ref{sec:implementation}.
+
+Our contributions are: (i) a reproducible benchmark with 100 shared seeds, 100 subsamples, recomputed SSE, and a pre-specified analysis; (ii) an empirical account of quality, stability, agreement, composition, and CPU runtime; (iii) a documented CPU port and validation record for o-means; and (iv) a restart-budget analysis. Code, data checksums, and per-run results are released with the paper.
+
+\section{Related Work}
+\label{sec:related}
+
+\textbf{$k$-means and initialization.} Lloyd's algorithm alternates nearest-centroid assignment and mean updates \cite{lloyd1982least}. It is sensitive to both initialization and the number of restarts; $k$-means++ samples seeds with probability proportional to squared distance from existing centers \cite{arthur2007kmeans}, and repeated runs with better initialization can materially improve final SSE \cite{franti2019initialization}. Steinley provides a broader synthesis of the algorithm and its practice \cite{steinley2006kmeans}. We include a random-initialized Lloyd baseline and a $k$-means++ baseline, both with a single initialization per run, so that seed variability is visible rather than averaged away. A best-of-$N$ restart analysis quantifies the alternative practice of running several seeds.
+
+\textbf{Mini-batch EMA clustering.} e-means replaces Lloyd's exact per-batch mean with an EMA update of centroid sums and counts, combines it with a cosine-annealed step size, mini-batch size and step-size scaling laws, and a split revival rule \cite{bessa2026emeans}. The reference implementation is part of FAISS \cite{douze2026faiss}. Its default automatic batch law selects a smaller ``quality'' batch at $d\le 16$ and a larger ``throughput'' batch otherwise. o-means keeps the e-means objective and update, but groups centroids into coarse cells during training, compares each training row only with centroids in its $n_{\text{probe}}$ nearest cells, periodically rebuilds the cells, and uses a recency-weighted closing mean below two epochs \cite{owlgebra2026omeans}. The o-means report focuses on large $k$ and large embedding datasets on one RTX 5090; it recommends e-means for small $k$ or CPU use. At $k=6$ the default o-means rule probes every cell, reducing its search to dense assignment. Our benchmark does not test the large-$k$ speedup claim; it tests what the default methods do when transplanted to a tiny table.
+
+\textbf{Hierarchical clustering and Ward linkage.} Agglomerative clustering greedily merges clusters; Ward's criterion chooses the merge minimizing the increase in within-cluster SSE \cite{ward1963hierarchical}. Implementations and properties of Ward's method are reviewed by Murtagh and Legendre \cite{murtagh2014wards}, and linkage choice is known to matter broadly \cite{milligan1985examination}. Ward is deterministic and yields a full dendrogram, but cutting it at $k$ clusters need not produce the global $k$-means optimum. We evaluate average, complete, and single linkage as sensitivity checks and use Ward as the primary hierarchical configuration, as specified in the project objective.
+
+\textbf{Internal validation and stability.} Without ground-truth clusters, evaluation must rely on internal geometry and partition agreement. SSE measures compactness; the silhouette combines within- and between-cluster distances \cite{rousseeuw1987silhouettes}; the adjusted Rand index (ARI) and normalized mutual information (NMI) measure agreement between two partitions, not classification accuracy \cite{hubert1985comparing,vinh2010information}. Stability is a distinct property from quality: a method can produce compact partitions that change substantially under initialization or resampling \cite{vonluxburg2010clustering,hennig2007clusterwise,benhur2002stability}. We therefore report seed stability, subsample stability, and full-data agreement separately, and we do not interpret low agreement with another method as an error. Our small-sample setting and use of multiple comparisons follow conventional nonparametric practice \cite{holm1979simple,efron1993introduction}.
+
+\section{CerealBench Design}
+\label{sec:design}
+
+\subsection{Data and preprocessing}
+The 80 Cereals dataset is a small nutrition table with 77 product rows despite its name \cite{crawford2018cereals}. We use the nine numeric nutritional features specified in the project objective: calories, protein, fat, sodium, fibre, carbohydrate, sugars, potassium, and vitamins. Product name, manufacturer, type (cold/hot), shelf, weight, cups, and the consumer rating are excluded; in particular, the rating is not a nutritional feature and could induce a label-like target signal. Table~\ref{tab:data} in Appendix~\ref{app:repro} summarises the raw features.
+
+Values of $-1$ in carbohydrate, sugars, and potassium are missing-value sentinels, not measurements. There are four such cells in three rows (one carbohydrate, one sugars, two potassium), leaving 74 complete rows. Our primary analysis retains all 77 cereals: for each affected feature we impute the median over the non-missing values (carbohydrate 14.5~g, sugars 7~g, potassium 90~mg) and then Min--Max scale each feature jointly to $[0,1]$. We pre-specified two sensitivity treatments: mean imputation and complete-case analysis ($n=74$, recomputed scaling). This choice avoids both discarding rows and treating $-1$ as a real nutrient level. We use no feature weighting; all nine scaled coordinates enter Euclidean distances equally.
+
+\subsection{Compared configurations}
+\label{sec:configs}
+We evaluate the five configurations in Table~\ref{tab:configs}. The stochastic methods use 100 seeds, $s=0,\dots,99$. On seed $s$, $k$-means (random), e-means, and o-means receive the same six starting rows, drawn with \texttt{RandomState(s).permutation(n)[:6]} (the reference e-means default initialization). Because the starting points are identical, seed-matched comparisons among these three methods isolate the update, revival, and assignment rules rather than initialization luck. $k$-means++ uses its standard seeding with the same seed index; Ward is deterministic.
+
+The resolved recipes at $n=77$, $d=9$, $k=6$ are part of the result, not incidental. e-means' automatic law selects the quality batch: $B=1$, $\alpha_0=0.0431$, 5 epochs, 385 updates. o-means' automatic law selects throughput: $B=8$, $\alpha_0=0.2802$, 5 epochs, 50 updates, with $\mathrm{nlist}=\mathrm{nprobe}=6$ and mass-based revival ($\tau=0.1$). e-means uses cost-based revival at $d=9$. The large difference in update count motivates the batch-law ablation in Section~\ref{sec:schedule}. Table~\ref{tab:configs} reports the exact implementation versions; all random-init methods use the same scaled matrix.
+
+\input{tables/tab_configs}
+
+\subsection{Metrics}
+For every run we compute the final hard labels $\hat y$ and evaluate them with shared code. SSE is always recomputed from the scaled data and $\hat y$:
+\begin{equation}
+\begin{aligned}
+  \mathrm{SSE}(\hat y) &= \sum_{i=1}^{n} \left\| x_i - \bar x_{\hat y_i} \right\|_2^2,\\
+  \bar x_j &= \frac{1}{|\{i:\hat y_i=j\}|}\sum_{i:\hat y_i=j} x_i .
+\end{aligned}
+\label{eq:sse}
+\end{equation}
+This formula is identical for all methods, including Ward, and avoids comparing library-specific objectives. We also report the minimum observed SSE (``best''), the mean Euclidean silhouette \cite{rousseeuw1987silhouettes}, and the minimum cluster size (with singletons scoring zero in the silhouette convention). All runs in the primary benchmark returned six non-empty clusters.
+
+Agreement and stability use ARI and arithmetic-mean NMI \cite{hubert1985comparing,vinh2010information}. Both are invariant to cluster relabeling; neither is an accuracy measure because no ground-truth labels exist. For a representative partition per method, we choose the run whose SSE is closest to that method's median SSE across seeds (seeds 4, 25, 15, and 24 for $k$-means random, $k$-means++, e-means, and o-means; Ward has one run) and report all pairwise ARI/NMI values. This avoids selecting each method's best run. The choice is descriptive; we do not test agreement values.
+
+\subsection{Stability and uncertainty}
+\label{sec:stability}
+We use three complementary stability estimands. \emph{Initialization (seed) stability} is the mean pairwise ARI across all $\binom{100}{2}=4{,}950$ pairs of full-data runs of a stochastic method; Ward is deterministic and has no seed variability. \emph{Subsample stability} draws 100 subsets of 62 cereals (80.5\% of rows) without replacement and refits every method on each subset. For each pair of subsets we compute ARI on their shared in-bag rows (on average 49.9 cereals, range 47--55) and average over the 4,950 pairs. Within subsets, the random-init methods share a seed-0 initialization and $k$-means++ uses \texttt{random\_state=0}, so this estimand isolates data perturbation rather than new initialization draws. \emph{Full-data agreement} is the mean ARI between a subset fit and the full-data seed-0 partition, restricted to the subset's rows. For Ward, which has no out-of-sample rule, all three comparisons are still valid: subset fits use the same deterministic algorithm and are compared on shared or in-bag rows.
+
+Uncertainty is reported as 95\% bootstrap intervals: 10,000 resamples for full-data means and mean differences, 2,000 resamples over runs or subsets for stability estimands. We treat the 100 initializations as the sampling units for algorithm variability conditional on this dataset and its $k=6$ partition. Tests are two-sided. Seed-matched pairs among $k$-means (random), e-means, and o-means use the Wilcoxon signed-rank test. Comparisons involving $k$-means++ use the Mann--Whitney $U$ test because its seeding is not shared. Ward has a single fixed partition, so each stochastic method is compared with Ward using a one-sample Wilcoxon signed-rank test on run-minus-Ward differences. We report raw and Holm-adjusted $p$-values across the ten pairs within each metric family (SSE and silhouette separately) \cite{holm1979simple}, and effect sizes (matched-pairs or rank-biserial $r$). Tests are not used for stability, whose pair dependencies make such tests poorly calibrated; intervals and effect sizes are descriptive.
+
+\subsection{Implementation transparency}
+\label{sec:implementation}
+All experiments ran on a Windows 10 host with an Intel Core i5-7300U (two cores, four threads, 2.60~GHz base), 8~GB RAM, and no NVIDIA GPU. We pinned Python 3.14.8, NumPy 2.5.5, SciPy 1.18.1, scikit-learn 1.8.0, and faiss-cpu 1.16.1, and set OpenMP/BLAS/FAISS to one thread for deterministic runs and interpretable timings. The $k$-means and Ward baselines are scikit-learn implementations \cite{pedregosa2011scikit}; e-means is the FAISS \texttt{NumpyEmeans} CPU reference \cite{douze2026faiss,bessa2026emeans}.
+
+The reference o-means implementation at commit \texttt{9ecbf0c} requires a CUDA tensor and Triton kernels, so it cannot be executed on our host. We implemented a NumPy port of its training loop for the exact-assignment regime (\texttt{OmeansCPU}; Appendix~\ref{app:omeans}). This is not a general replacement for the GPU method. At $k=6$, the reference rules give $\mathrm{nlist}=\min(16,6)=6$ and $\mathrm{nprobe}=\min(16,6)=6$, so all coarse cells and therefore all centroids are scored; the reference's two-level search is exact here, and dense assignment is mathematically equivalent. Our port reproduces the reference schedule, EMA updates, FP16 assignment, fixed-point batch sums, mass-based split revival, closing means, and cell-driven table permutation; it substitutes NumPy RNG streams for PyTorch's CPU generator and dense NumPy scoring for Triton. It raises an error when $\mathrm{nprobe}<\mathrm{nlist}$ rather than silently approximating. We verified schedule parity for budgets $T\in\{1,2,5,10,20\}$ and confirmed that when no revival occurs in a matched-schedule e-means/o-means pair, the two implementations produce identical SSE in 13 of 15 throughput runs; the two exceptions are consistent with FP16 assignment boundary flips. Appendix~\ref{app:omeans} gives details. Every result marked o-means$^\dagger$ refers to this port. We also pin the e-means scaling-law constants: faiss-cpu 1.16.1 matches those in the o-means fork at \texttt{9ecbf0c}; later FAISS revisions changed the constants, so our recipes are version-specific.
+
+\input{tables/tab_main}
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Quality across initializations}
+Table~\ref{tab:main} and Figure~\ref{fig:quality}(a) summarise the 100 seeded runs; Appendix~\ref{app:stats} gives full tests. Ward's deterministic partition has SSE $12.705$ and silhouette $0.313$. e-means attains the lowest mean SSE among stochastic methods, $13.508$ (SD $0.647$; 95\% CI $[13.384, 13.635]$), followed by o-means$^\dagger$ $13.773$ (SD $1.124$; $[13.561, 13.994]$), $k$-means++ $13.819$ (SD $0.979$; $[13.631, 14.012]$), and $k$-means (random) $14.579$ (SD $1.297$; $[14.326, 14.838]$). Mean silhouettes order the same way among stochastic methods (e-means $0.286$, $k$-means++ $0.278$, o-means$^\dagger$ $0.267$, $k$-means random $0.249$), all below Ward's $0.313$. All methods produce six non-empty clusters in every run; the median minimum cluster size is five for e-means and $k$-means random, four for o-means$^\dagger$, three for $k$-means++ and Ward (Table~\ref{tab:main}).
+
+The inferential picture is more qualified than the means suggest. Relative to fixed Ward, every stochastic method has higher SSE and lower silhouette (all Holm-adjusted $p<0.0001$; SSE mean differences $+0.803$ for e-means, $+1.068$ for o-means$^\dagger$, $+1.114$ for $k$-means++, and $+1.874$ for $k$-means random; matched-pairs rank-biserial $r=0.81$--$0.98$). Within the stochastic group, random-initialized $k$-means is reliably worse than the other three in SSE (mean differences $+0.760$ to $+1.071$; Holm-adjusted $p\le 0.0001$) and silhouette. However, the remaining differences are not reliable after multiplicity correction: $k$-means++ versus e-means SSE raw $p=0.0215$ (Holm $p=0.0646$); e-means versus o-means$^\dagger$ SSE raw $p=0.0894$ (Holm $p=0.179$); and e-means versus o-means$^\dagger$ silhouette raw $p=0.0194$ (Holm $p=0.0582$). $k$-means++ and o-means$^\dagger$ are practically indistinguishable in mean SSE ($13.819$ vs $13.773$). Thus, at this sample size and with shared random starts, e-means has the best stochastic point estimates and the tightest distribution (SD $0.647$ vs $0.979$--$1.297$), but we cannot claim a reliable quality win over o-means or $k$-means++ on SSE.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_quality.pdf}
+  \caption{Quality across 100 shared initializations. (a) Within-cluster SSE recomputed from final labels; violins and boxes show the distribution, dots are individual runs, and white diamonds mark method means. Ward is deterministic and shown as a single black diamond. (b) Probability that at least one of $N$ runs (sampled without replacement from our 100 runs) has SSE below Ward's 12.705; direct labels give the probability at $N=5$. o-means$^\dagger$ is the audited CPU port.}
+  \label{fig:quality}
+\end{figure*}
+
+\subsection{Restart budget and the upside--reliability trade-off}
+\label{sec:restart}
+Ward wins the single-run average, but the distributions overlap (Figure~\ref{fig:quality}(a)). A stochastic run beats Ward's SSE in 26/100 runs for o-means$^\dagger$, 20/100 for $k$-means++, 11/100 for e-means, and 5/100 for random-initialized $k$-means. Figure~\ref{fig:quality}(b) shows the probability that at least one of $N$ independent runs has SSE below Ward's value, computed exactly from these counts. At $N=5$, the probabilities are 0.786 for o-means$^\dagger$, 0.681 for $k$-means++, 0.449 for e-means, and 0.230 for $k$-means random. At $N=20$, they are 0.999, 0.993, 0.926, and 0.681, respectively. The smallest SSE observed anywhere is $12.457$ (reached by $k$-means++, e-means, and o-means$^\dagger$ in 2, 2, and 14 runs, respectively), about 2.0\% below Ward's 12.705; within 20 runs, those three methods all reach it, while random-initialized $k$-means bottoms out at $12.474$ (Appendix~\ref{app:sensitivity}).
+
+This exposes a practical distinction. e-means has the best average and the lowest seed variance, but o-means$^\dagger$ and $k$-means++ have a higher chance of producing a below-Ward partition on any one run because their distributions put more mass in the low-SSE tail while also placing more mass in the bad tail (o-means$^\dagger$ max $17.72$, $k$-means++ max $16.66$, e-means max $15.74$). If one run is the budget, e-means is the most reliable stochastic choice by mean and stability, and Ward is better on average and far cheaper in our timings. If several runs and a selection rule are acceptable, $k$-means++ restarts are a strong and inexpensive option: five restarts reach the best observed SSE region (expected best-of-5 SSE $12.755$), and 20 restarts have expected best $12.485$ (Appendix~\ref{app:sensitivity}). We do not claim that these run counts would suffice on other data.
+
+\subsection{Linkage criterion}
+Table~\ref{tab:linkage} compares the four hierarchical linkages. Ward gives by far the lowest SSE ($12.705$) and highest silhouette ($0.313$); complete linkage is second on SSE ($16.536$, 30\% higher) and silhouette ($0.251$), average linkage is third ($18.115$, $0.271$), and single linkage is worst on SSE ($22.698$, $0.200$). Single, average, and complete linkage all contain singleton clusters (sizes $1$), whereas Ward's minimum cluster size is three. Relative to Ward, complete linkage keeps moderate agreement (ARI $0.533$, NMI $0.714$), average linkage is lower (ARI $0.308$, NMI $0.627$), and single linkage is almost unrelated (ARI $0.117$, NMI $0.417$). Thus the choice of Ward as the primary hierarchical configuration is consequential; it is not interchangeable with other linkages on this table. Appendix~\ref{app:sensitivity} shows the Ward dendrogram and all four linkage dendrograms (Figures~\ref{fig:ward_dendrogram} and~\ref{fig:linkage_dendrograms}); the Ward clusters are cut at height $h=1.886$, computed from the linkage matrix rather than set by hand.
+
+\input{tables/tab_linkage}
+
+\subsection{Stability and runtime}
+\label{sec:stability_results}
+Table~\ref{tab:stability_runtime} and Figure~\ref{fig:stability}(a) report stability and runtime. Ward is the most reproducible partition overall, with subsample stability $0.761$ [0.726, 0.798] and full-data agreement $0.848$ [0.821, 0.874]. Among stochastic methods, e-means has the highest seed stability (mean pairwise ARI $0.710$ [0.686, 0.737]) and highest subsample stability ($0.666$ [0.646, 0.694]); o-means$^\dagger$ ($0.657$ seed, $0.636$ subsample), $k$-means++ ($0.648$ seed, $0.644$ subsample), and random-initialized $k$-means ($0.588$ seed, $0.583$ subsample) follow. Full-data agreement ranks differently: $k$-means++ $0.759$ [0.730, 0.788] and o-means$^\dagger$ $0.742$ [0.719, 0.765] are closer to the full-data partition than e-means $0.725$ [0.697, 0.752], although all intervals overlap. Stability across new initializations and fidelity to the specific full-data solution are therefore distinct properties; e-means' partitions are the most repeatable across initializations, while $k$-means++'s subset solutions are the most similar to its full-data solution on the retained rows.
+
+Runtime in Table~\ref{tab:stability_runtime} is the median of 120 warmed, single-threaded fit calls on the primary matrix. Ward takes $0.79$~ms (IQR $0.75$--$0.89$), random $k$-means $1.56$~ms, $k$-means++ $2.64$~ms, the o-means$^\dagger$ port $13.35$~ms, and the default e-means run $53.63$~ms. The e-means time includes 385 FAISS assignment calls at $B=1$; the o-means$^\dagger$ time is for our NumPy port and must not be read as the speed of the CUDA/Triton reference. These measurements establish the cost of the specific implementations on this tiny matrix, not a hardware-independent algorithm ranking. Under this implementation, Ward is roughly $17$--$68\times$ faster than the two EMA methods, and $k$-means++ is roughly $20\times$ faster than e-means; those ratios are relevant if many restarts are contemplated.
+
+\input{tables/tab_stability_runtime}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_stability_schedule.pdf}
+  \caption{(a) Stability and fidelity with 95\% bootstrap intervals. Seed stability uses all 100 full-data runs; subsample stability uses 100 fits on random 62-cereal subsets scored on shared in-bag rows; full-data agreement compares subset fits with the full-data seed-0 partition. Ward has no seed stability because it is deterministic. (b) Two-by-two batch-law ablation over 100 shared initializations: points are mean SSE with 95\% bootstrap intervals. Both implementations receive the same initial centres; at $k=6$, the o-means$^\dagger$ port uses exact dense assignment.}
+  \label{fig:stability}
+\end{figure*}
+
+\subsection{Why default o-means does not dominate at $k=6$}
+\label{sec:schedule}
+Two facts make the e-means/o-means comparison at $k=6$ different from the large-scale setting. First, the two-level search has nothing to skip: $\mathrm{nprobe}=\mathrm{nlist}=6$, so both implementations score all six centroids. Any expected speed advantage of o-means's coarse cells is therefore absent in our benchmark. Second, the defaults resolve to very different training schedules: e-means uses the quality law ($B=1$, 385 updates, $\alpha_0=0.0431$) while o-means uses throughput ($B=8$, 50 updates, $\alpha_0=0.2802$). The latter makes 7.7 times fewer updates and uses a 6.5 times larger step. A default-to-default difference therefore confounds the update/revival rule with the batch schedule.
+
+To separate these factors, we ran a $2\times2$ ablation crossing implementation (e-means, o-means$^\dagger$) with batch law (quality, throughput) on the same 100 shared initializations (Figure~\ref{fig:stability}(b); full results in Appendix~\ref{app:sensitivity}). Under the quality law, e-means $13.508$ and o-means$^\dagger$ $13.600$ are close: difference $-0.092$ [$-0.310, 0.126$], Holm $p=0.531$. Under the throughput law, e-means $13.218$ is lower than o-means$^\dagger$ $13.773$: difference $-0.556$ [$-0.796, -0.323$], Holm $p<0.0001$, $r=-0.542$. Forcing the throughput law also improves e-means relative to its own automatic quality law by $0.290$ SSE [0.111, 0.471], Holm $p=0.0089$. For o-means$^\dagger$, quality versus throughput is not significant (difference $-0.173$ [$-0.444, 0.109$], Holm $p=0.531$). We interpret these as small-sample schedule effects: at $n=77$, the quality law's 385 singleton updates carry more per-call overhead and, for e-means, a small but reliable SSE penalty, while the cost-based revival in e-means and the mass-based revival in o-means behave differently with batch size. These findings do not test o-means's intended large-$k$ regime; they show that transplanting defaults to a small table can invert or erase the expected advantages.
+
+\subsection{Agreement and cluster composition}
+\label{sec:composition}
+Figure~\ref{fig:agreement} shows pairwise ARI/NMI among the representative partitions. Agreement is substantial but never close to identical: ARI ranges from $0.618$ ($k$-means++ with $k$-means random or o-means$^\dagger$) to $0.820$ ($k$-means random with e-means), and NMI from $0.712$ to $0.833$. Ward's partition agrees most with random-initialized $k$-means (ARI $0.792$), then e-means ($0.775$), o-means$^\dagger$ ($0.757$), and $k$-means++ ($0.653$). The low Ward--$k$-means++ ARI reflects a different representative partition rather than an error: both have similar mean quality, but their six-way splits differ (sizes $19,17,16,11,11,3$ for $k$-means++ vs.\ $22,19,17,11,5,3$ for Ward).
+
+Table~\ref{tab:profiles} (Appendix~\ref{app:sensitivity}) interprets the Ward partition using raw nutrient means. Ward separates a 22-cereal sweet/low-fibre cluster (Froot Loops, Cocoa Puffs, Lucky Charms; fibre $0.6$~g, sugars $11.3$~g), a 19-cereal bran/raisin/oat cluster (Raisin Bran, Basic 4, Mueslix; fibre $3.2$~g, potassium $153$~mg), a 17-cereal whole-grain flake cluster (Corn Flakes, Cheerios, Special K; fibre $1.7$~g, sugars $3.3$~g), an 11-cereal low-sodium cooked/wheat cluster (Puffed Rice, Shredded Wheat, Maypo; sodium $9$~mg), a 5-cereal vitamin-fortified cluster (Product 19, Total; vitamins $100$\% FDA), and a 3-cereal high-fibre bran cluster (All-Bran, 100\% Bran; fibre $11.0$~g, potassium $310$~mg). These profiles are nutritionally coherent and show why Ward's compactness advantage corresponds to meaningful product groupings at $k=6$. The representative e-means partition shares the 22-cereal sweet cluster and the 3-cereal high-fibre bran cluster exactly with Ward, but splits the bran/raisin/oat and whole-grain/flake cereals differently (ARI $0.775$); the disagreement is local rewiring of adjacent nutritional profiles rather than a qualitatively different taxonomy.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the benchmark says}
+On this 77-row, six-cluster problem, Ward is difficult to beat in a single run: it has the lowest mean SSE, highest mean silhouette, highest subsample stability and full-data agreement, and by far the lowest measured runtime. Yet this is not a claim of universal superiority: Ward optimizes a hierarchical SSE criterion that aligns directly with our compactness metric, and its deterministic merge path produces a compact partition here. The project objective asked whether e-means or o-means yields lower SSE, better cluster quality, or more consistent partitions than the $k$-means and hierarchical baselines; on average, the answer is no in this setting. e-means improves on random-initialized $k$-means and is the best stochastic method by mean and seed stability, but remains 6.3\% above Ward's mean SSE and its advantage over o-means and $k$-means++ is not reliable after correction. o-means$^\dagger$ is most likely to produce a partition below Ward's SSE on one seed, but pays with a heavier bad tail and lower mean silhouette.
+
+The default-schedule ablation adds a broader caution: claims about a new optimizer should state the resolved schedule, not only the algorithm name. At $n=77$ and $d=9$, e-means' quality law picks $B=1$ and 385 updates while o-means' throughput law picks $B=8$ and 50; forcing throughput improved e-means and created its advantage over o-means. Because o-means also probes every cell at $k=6$, its search is exact and offers no computational saving. This is the opposite of the intended large-$k$, large-$n$ regime; the benchmark is a stress test of out-of-regime defaults, not a refutation of large-scale claims.
+
+\subsection{Sensitivity to missing values, epoch budget, and $k$}
+\label{sec:sensitivity}
+The primary ranking is robust to how the four missing cells are handled (Table~\ref{tab:missing}, Appendix~\ref{app:sensitivity}). Across median imputation, mean imputation, and complete-case analysis over 50 shared seeds, Ward has the lowest mean SSE and e-means the second-lowest in every scenario; $k$-means random is last in every scenario. The ordering among o-means$^\dagger$ and $k$-means++ is sensitive: o-means$^\dagger$ is third under median and mean imputation, while $k$-means++ is third in the complete-case analysis. Silhouette is also less stable at the margin: under mean imputation, $k$-means++ ($0.274$) slightly exceeds e-means ($0.270$). The main conclusion---Ward is best on average and e-means is the second-best SSE method---is unchanged, but fine-grained rankings among the stochastic alternatives should not be over-interpreted. Absolute SSE values are not comparable across these rows because the matrix and scaling differ.
+
+Increasing the epoch budget improves both EMA methods (Appendix~\ref{app:sensitivity}): at 20 epochs, e-means' mean SSE falls from $13.508$ to $12.845$ over 30 seeds (silhouette $0.306$), and o-means$^\dagger$ from $13.684$ to $13.151$, both still worse than Ward on average. The exploratory $k$-sensitivity analysis shows Ward's mean-SSE advantage is not universal: e-means is lowest at $k=3$ ($22.162$ vs.\ Ward $22.812$) and $k=4$ ($18.085$ vs.\ $18.210$), and has the highest mean silhouette at $k=4$ ($0.263$ vs.\ $0.261$), while Ward is lowest for $k=5,\dots,10$ (Appendix~\ref{app:sensitivity}). The pre-specified $k=6$ is thus a Ward-favouring setting, not evidence that Ward dominates every $k$.
+
+\subsection{Limitations}
+The study is deliberately small: one 77-row dataset, nine equally weighted features, one preprocessing family, and $k=6$ as the primary setting. External validity to other tabular problems or other $k$ is limited; the $k$-sensitivity analysis is exploratory and uses 30 seeds. There are no ground-truth cluster labels, so SSE, silhouette, ARI, and NMI measure geometry and agreement rather than correctness; a compact partition could still be substantively wrong. We exclude non-nutritional columns and make no claim to a definitive nutrition taxonomy.
+
+Our o-means results are from an audited CPU port, not the CUDA/Triton reference. The port reproduces the reference schedule and training math at the pinned commit and is exact at $k=6$, but it uses NumPy RNG streams and dense NumPy assignment; it cannot assess large-$k$ search speed or GPU efficiency. The reference timing comparison was therefore not run. Likewise, the runtime numbers are scoped to this CPU, this Python stack, and our harness (fit call including final centroid recomputation, excluding data preparation and evaluation); they should not be read as algorithm-level rankings or extrapolated to GPUs. e-means' CPU reference spends most of its time in 385 small FAISS calls at $B=1$, which is an implementation- and schedule-specific cost.
+
+Our inference treats 100 initializations as sampling units conditional on this dataset; $p$-values quantify consistency across initializations, not generalization across cereals or datasets. The common-init comparisons apply only to the three random-init methods; $k$-means++ comparisons are unpaired and Ward comparisons use a fixed partition. We Holm-adjust within SSE and within silhouette separately but not across every exploratory analysis. A larger study would repeat the design across datasets, $k$, feature scalings, and multiple seeds per subsample, and would run reference o-means on a GPU at its intended $k$. We regard this benchmark as a reproducible stress test and a template for reporting out-of-regime defaults, not as the final word on e-means or o-means.
+
+\section{Conclusion}
+CerealBench compares five clustering configurations on a 77-row, nine-feature table. With 100 shared initializations and recomputed SSE, Ward is the best single-run baseline, while e-means is the most reliable stochastic method by mean and seed stability; o-means is most likely to beat Ward on one run but is the most variable. At $k=6$, o-means' search is exact and its default schedule differs from e-means', so the comparison reflects update budgets as well as algorithms. Practitioners should try Ward and $k$-means++ restarts before adopting large-scale EMA methods; developers should report resolved schedules and exactness regimes.
+
+\section*{Broader Impact Statement}
+This work uses a public, non-personal food-nutrition dataset and studies clustering algorithms; it involves no human subjects, private data, or deployed system. The main societal benefit is methodological: transparent reporting of small-data and out-of-regime behavior can reduce overgeneralization from large-scale benchmarks. The clusters describe statistical nutrient profiles and must not be interpreted as dietary or medical advice. We do not foresee direct negative societal consequences, but we encourage downstream users not to use automatically generated cereal groupings for health, marketing, or regulatory decisions without domain validation.
+
+\bibliography{references}
+\bibliographystyle{icml2026}
+
+\appendix
+
+\section{Data, preprocessing, and reproducibility}
+\label{app:repro}
+Table~\ref{tab:data} lists the nine raw features. The data were obtained from the public CC BY-SA 3.0 mirror of the 80 Cereals dataset at
+\begin{center}
+\small\url{https://github.com/amalieshi/2022Q3_breakfast_cereal}
+\end{center}
+(original source: Kaggle \cite{crawford2018cereals}). The exact CSV used here has SHA-256
+\texttt{2f876afb0c1ab8949c0d2c9\allowbreak 191ea7309fdcfdb3\allowbreak 33415fef7b987626c\allowbreak 223fef7f},
+77 rows, and 16 columns; it is included in the release as \texttt{data/cereal.csv}. Negative values of $-1$ were verified to occur only in carbohydrate (1), sugars (1), and potassium (2), for four cells in three rows (Almond Delight, Cream of Wheat (Quick), and Quaker Oatmeal). Our primary median imputation uses carbohydrate $14.5$, sugars $7$, and potassium $90$; Min--Max scaling is applied after imputation. The prepared 77$\times$9 matrix is saved and checked for finiteness and $[0,1]$ bounds before fitting.
+
+All results are generated from raw CSVs by scripts in the release: \texttt{run\_main.py} (100 seeds), \texttt{run\_linkage.py}, \texttt{run\_subsample.py} (100 subsets), \texttt{run\_runtime.py} (120 warm fits per method), \texttt{run\_missing\_sensitivity.py} (50 seeds per scenario), \texttt{run\_schedule\_ablation.py} (100 seeds), \texttt{run\_epoch\_budget.py} (30 seeds), \texttt{run\_k\_sensitivity.py} (30 seeds), followed by \texttt{analyze\_results.py}, \texttt{make\_figures.py}, and \texttt{make\_tables.py}. Each experiment writes a manifest containing the seed range, data policy, pinned versions, and thread settings. Per-run labels, summary CSVs, fitted configurations, and all figure/table generators are included. Full environment information is in the main and runtime manifests.
+
+\input{tables/tab_data}
+
+\section{o-means CPU port and validation}
+\label{app:omeans}
+The reference o-means implementation at \texttt{owlgebra-ai/faiss}, commit \texttt{9ecbf0c2a2f4ca7a\allowbreak 771b552badc14558\allowbreak 4b09e1a6}, is CUDA/Triton-only: its \texttt{Omeans.train} checks that the input is a float32 CUDA tensor. Our host has no NVIDIA GPU. We therefore reimplemented the training loop in NumPy as \texttt{cerealbench.omeans\_cpu.OmeansCPU}. The port is deliberately restricted to the regime in which every coarse cell is probed (\texttt{nprobe == nlist}); it raises \texttt{NotImplementedError} otherwise.
+
+\textbf{Why exact assignment at $k=6$.} The reference schedule computes
+$\mathrm{nlist}=\min(\max(16,\lceil (k//128)/16\rceil\cdot16),k)=6$ and
+$\mathrm{nprobe}=\min(16,\mathrm{nlist})=6$ at $k=6$, $d=9$. Since every centroid belongs to a coarse cell and every cell is probed, each row is compared with all six centroids. The reference's dense/child-rescue machinery is then redundant. The port retains the reference's cell-building and table-permutation steps because they affect the order in which dead slots are revived, but it evaluates the nearest-centroid search directly and exactly.
+
+\textbf{Reproduced components.} The port matches \texttt{contrib.o\_means.schedule.make\_schedule} at the reference commit for $T=1,2,5,10,20$ (batch law, $B$, $\alpha_0$, epoch row counts, total updates, $n_{\text{list}}$, $n_{\text{probe}}$, rebuild cadence, revival threshold, closing mode). The training loop reproduces per-epoch permutations with the reference epoch-seed derivation, initial mass $2^{-16}$, cosine step annealing from $\alpha_0$ to $0.1\alpha_0$, exact int64 fixed-point batch sums (units of $2^{-24}$), FP16 score assignment with power-of-two scaling, usage decay on untouched centroids, donor splitting by the reference alternating-relative-perturbation rule, Gumbel-top-$m$ donor selection, mass-based revival threshold $\tau=0.1$, and the closing mean (last-pass mean for $T\ge 2$, recency-weighted mean for $T<2$). It also reproduces the cell rebuild/permutation effects on the table and maps labels and centroids back to the initial-centroid ordering. It does not use Triton or tensor cores.
+
+\textbf{Documented deviations.} NumPy's \texttt{RandomState} replaces PyTorch's CPU generator for the initialization fallback, epoch shuffles, Gumbel draws, and the first cell build; the distributions and seed derivation match, but runs are not bitwise identical to a CUDA reference. The dense NumPy search replaces Triton kernels and does not reproduce their exact floating-point accumulation order. Wall-clock timings are therefore port timings only. These deviations do not affect the exact-assignment property, the schedule, or any reported mathematical definition.
+
+\textbf{Validation checks.} (i) Schedule fields match the reference for five budgets. (ii) The port is deterministic for a fixed input and seed. (iii) In a matched-schedule audit where neither e-means nor the o-means port triggered revival, 13 of 15 throughput runs produced identical SSE to machine precision (e-means and o-means start from the same six rows and use the same per-epoch shuffle seeds); the two differences are consistent with FP16 assignment ties/boundaries, as expected. The port also agrees with the independent reference \texttt{NumpyEmeans} in its dense limit on no-revival runs up to those FP16 and revival-rule differences. These checks, and the fact that the port is not a substitute for testing the GPU implementation, are recorded in the release.
+
+\section{Additional statistical tests}
+\label{app:stats}
+Tables~\ref{tab:stats_sse} and~\ref{tab:stats_silhouette} give all ten pairwise tests for SSE and silhouette, including raw and Holm-adjusted two-sided $p$-values and effect sizes. Negative differences in the silhouette table mean the first method has lower silhouette; positive values mean it is higher. In the SSE table, positive differences mean the first method has higher SSE (worse). Bootstrap intervals are descriptive intervals for the mean difference; for unpaired comparisons they are not used as test inversions. With Holms within each metric, the reliable SSE findings are: random-initialized $k$-means is worse than $k$-means++, e-means, and o-means$^\dagger$; Ward is better than every stochastic method. The reliable silhouette findings are the same, plus random-initialized $k$-means is worse than the others; e-means versus o-means$^\dagger$ is marginal (Holm $p=0.0582$), and $k$-means++ versus e-means/o-means$^\dagger$ is not significant.
+
+\input{tables/tab_stats_sse}
+\input{tables/tab_stats_sil}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_agreement.pdf}
+  \caption{Pairwise adjusted Rand index (ARI) and normalized mutual information (NMI) among representative partitions, shown as ARI / NMI. Each stochastic method is represented by the run whose SSE is closest to its median (seeds 4, 25, 15, 24); Ward has one deterministic partition. Agreement is label-invariant and is not accuracy.}
+  \label{fig:agreement}
+\end{figure}
+
+\section{Additional sensitivity analyses}
+\label{app:sensitivity}
+\paragraph{Hierarchical structure.} Figure~\ref{fig:ward_dendrogram} shows the full Ward hierarchy over the 77 cereals. The cut at $h=1.886$ is the midpoint between the heights of the merges that reduce the cluster count from seven to six and from six to five; it yields exactly six clusters, whose sizes are $22,19,17,11,5,3$. The dendrogram provides the merge-level view that is complementary to the flat partition: the 22-cereal sweet/low-fibre group and the 3-cereal high-fibre bran group are the most clearly separated branches, while the mid-sized bran/raisin/oat and whole-grain groups merge at intermediate heights. The plotted cluster labels agree exactly with scikit-learn's independent Ward implementation (ARI $=1.000$) and with Table~\ref{tab:linkage}. Figure~\ref{fig:linkage_dendrograms} gives the corresponding dendrograms for average, complete, and single linkage; the long chains and singleton leaves of the latter three are visible and explain their poorer SSE and silhouette.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth,trim=0 0 0 0,clip]{figures/fig_ward_dendrogram.pdf}
+  \caption{Ward dendrogram for the 77 cereals and nine Min--Max-scaled nutritional features (Euclidean distance). Coloured branches are entirely inside one of the six clusters produced by cutting at $h=1.886$; grey links merge clusters above the cut. Leaf labels are the cereal names. The cut yields sizes $22,19,17,11,5,3$ and agrees exactly with the scikit-learn Ward partition (ARI $1.000$).}
+  \label{fig:ward_dendrogram}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_linkage_dendrograms.pdf}
+  \caption{Linkage comparison on the same 77$\times$9 matrix. Each panel shows the dendrogram, the data-derived six-cluster cut (dashed line), SSE, silhouette, and cluster sizes. Ward's balanced, separated branches contrast with the long chains and singleton clusters of average, complete, and single linkage.}
+  \label{fig:linkage_dendrograms}
+\end{figure*}
+
+\paragraph{Cluster profiles.} Table~\ref{tab:profiles} gives raw-label nutrient means and representative cereals for the six Ward clusters. These profiles support the substantive reading in Section~\ref{sec:composition}: the partition separates sweet low-fibre cereals, bran/raisin/oat cereals, whole-grain flakes, low-sodium cooked/wheat cereals, vitamin-fortified cereals, and a small high-fibre bran group.
+
+\input{tables/tab_profiles}
+
+\paragraph{Missing-value treatment.} Table~\ref{tab:missing} reports mean SSE and SD over 50 shared seeds for median imputation, mean imputation, and complete-case analysis. The prepared matrices differ; compare methods within a row. Ward is first and e-means second in all three scenarios. Full silhouette summaries are in \texttt{results/missing\_sensitivity\_summary.csv}; under mean imputation $k$-means++ ($0.274$) slightly exceeds e-means ($0.270$), a reminder that marginal rankings are not robust.
+
+\input{tables/tab_missing}
+
+\paragraph{Schedule ablation.} Table~\ref{tab:schedule_arms} gives arm-level results and Table~\ref{tab:schedule_tests} gives the four planned paired contrasts. The main-text interpretation is that e-means is better than the o-means port under throughput, not under quality, and that e-means' own default quality law is slightly but reliably worse than forcing throughput at $n=77$.
+
+\input{tables/tab_schedule_arms}
+\input{tables/tab_schedule_tests}
+
+\paragraph{Epoch budget.} Table~\ref{tab:epoch} varies the default epoch budget while re-resolving the reference batch and step laws. Both EMA methods improve with more passes. At 20 epochs e-means remains above Ward's SSE ($12.845$ vs.\ $12.705$) and below its silhouette ($0.306$ vs.\ $0.313$), over 30 seeds; o-means$^\dagger$ is further behind. The budget is therefore not a hidden route to beating Ward on this data.
+
+\input{tables/tab_epoch}
+
+\paragraph{Number of clusters.} Table~\ref{tab:ksens} reports an exploratory $k$-sensitivity check (30 shared seeds). Ward has the lowest mean SSE for $k\in\{5,6,8,10\}$; e-means is lowest for $k\in\{3,4\}$, with the $k=4$ margin small. Silhouette summaries are in \texttt{results/k\_sensitivity\_summary.csv}. These results caution against extrapolating the $k=6$ ranking to every $k$.
+
+\input{tables/tab_ksens}
+
+\paragraph{Restart budget.} The expected minimum SSE for $N$ runs sampled without replacement from the 100 runs is $12.797$ (e-means), $12.755$ ($k$-means++), and $12.642$ (o-means$^\dagger$) at $N=5$; at $N=10$ the values are $12.620$, $12.556$, and $12.489$; at $N=20$ they are $12.520$, $12.485$, and $12.458$ (random-initialized $k$-means: $13.193$, $12.849$, $12.651$). These are retrospective expectations over the observed runs, not guarantees for new data. Full values and probabilities of at least one run below Ward are in \texttt{results/best\_of\_n.csv}.
+
+\section{Runtime protocol and reproducibility}
+\label{app:runtime}
+Runtime numbers in Table~\ref{tab:stability_runtime} come from running each method in its own fresh worker process. After 8 warm-up fits, we timed 120 fits of the full call used in our benchmark on the primary 77$\times$9 matrix, with one OpenMP/BLAS/FAISS thread, garbage collection disabled during the timing block, and seed 0. The timed span includes model construction, training, and the final centroid recomputation performed by our \texttt{FitResult}; it excludes CSV loading, imputation, Min--Max scaling, and metric evaluation. We report the median, first and third quartiles, and bootstrap 95\% intervals of the mean and median (5,000 resamples). CPU process times were also recorded, but on this Windows host their resolution (about 15.6~ms) is too coarse for sub-millisecond methods; we therefore report wall-clock medians.
+
+The measured medians are: random $k$-means 1.56~ms (IQR 1.51--1.69), $k$-means++ 2.64~ms (2.39--2.97), e-means 53.63~ms (53.29--54.10), o-means$^\dagger$ 13.35~ms (13.23--13.54), Ward 0.79~ms (0.75--0.89), average 0.76~ms, complete 0.75~ms, single 0.65~ms. e-means is the pinned FAISS CPU reference. o-means$^\dagger$ is the NumPy port, not the CUDA/Triton reference; these numbers must not be used to compare the reference o-means algorithm's speed with e-means. They are reported to characterize our reproducible CPU harness and to make the restart-cost discussion concrete. The full raw timing rows are in \texttt{results/runtime\_raw.csv}.
+
+\section{GPU reference verification: protocol and pending status}
+\label{app:gpu}
+The primary benchmark in this paper is deliberately CPU-only: e-means is the pinned FAISS \texttt{NumpyEmeans} implementation and o-means$^\dagger$ is our audited NumPy port, as described in Appendix~\ref{app:omeans}. To make the reference implementations directly testable on NVIDIA hardware, the release also ships the unmodified official o-means CUDA/Triton trainer (commit \texttt{9ecbf0c}, MIT) and runnable wrappers for it and for the FAISS GPU e-means path: \texttt{gpu/o\_means\_ref/}, \texttt{scripts/run\_gpu\_omeans.py}, \texttt{scripts/run\_gpu\_emeans.py}, and \texttt{scripts/gpu\_check.py}.
+
+The GPU verification protocol reuses the same 77$\times$9 matrix and the same six shared initial centres per seed as the CPU benchmark, runs seeds $0$--$4$, and records SSE, silhouette, cluster sizes, resolved schedule fields, backend, wall-clock time, GPU model, and PyTorch/CUDA/Triton versions. At $k=6$, the o-means schedule sets \texttt{nlist}=\texttt{nprobe}=6, so its search is exact; this run is an implementation-consistency check, not a test of the large-$k$ speed claim. The expected o-means recipe is $B=8$, $\alpha_0\approx0.2802$, $n_{\text{list}}=n_{\text{probe}}=6$, $50$ updates with last-pass closing; e-means' default quality recipe is $B=1$, $\alpha_0\approx0.0431$, $385$ updates. The run is an independent GPU execution and need not be bitwise identical to the CPU port because the RNG streams and Triton/FP16 accumulation differ.
+
+\textbf{Status.} At the time of writing, the GPU reference run is \emph{pending}; this version reports no GPU measurements and makes no claim about GPU speed or numerical parity beyond the preflight and code audits. The ready-to-run package, environment notes, and result-collection scripts will let us add the GPU table to a future revision without changing the CPU results reported here.
+
+\paragraph{Software and data availability.} The release includes the benchmark package, scripts, tests, this manuscript's \LaTeX\ source, an Overleaf-ready source archive, BibTeX metadata, all derived tables/figures, and the raw result CSVs. The maintained \href{https://github.com/ahmecse/CerealBench}{GitHub repository} and the \href{https://ahmecse.github.io/CerealBench/}{project page} host the PDF, figures, BibTeX, and downloads. Pinned versions and the SHA-256 of the dataset are recorded in the manifests. Sums of squared errors are reproducible from the saved labels with the supplied shared metric code; the o-means port is included with its validation tests. No proprietary data or credentials are required.
+
+\end{document}

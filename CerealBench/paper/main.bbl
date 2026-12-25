@@ -1,0 +1,129 @@
+\begin{thebibliography}{20}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Arthur \& Vassilvitskii(2007)Arthur and Vassilvitskii]{arthur2007kmeans}
+Arthur, D. and Vassilvitskii, S.
+\newblock {k-means++}: The advantages of careful seeding.
+\newblock In \emph{Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms}, pp.\  1027--1035, 2007.
+
+\bibitem[Bajaj et~al.(2026)Bajaj, Nupur, and Garg]{owlgebra2026omeans}
+Bajaj, R., Nupur, J., and Garg, A.
+\newblock {o-means}: {e-means} with a two-level assignment.
+\newblock GitHub repository, Owlgebra AI fork of FAISS, \texttt{contrib/o\_means}, 2026.
+\newblock URL \url{https://github.com/owlgebra-ai/faiss/tree/main/contrib/o_means}.
+\newblock Reference commit \texttt{9ecbf0c}.
+
+\bibitem[Ben-Hur et~al.(2002)Ben-Hur, Elisseeff, and Guyon]{benhur2002stability}
+Ben-Hur, A., Elisseeff, A., and Guyon, I.
+\newblock A stability based method for discovering structure in clustered data.
+\newblock In \emph{Pacific Symposium on Biocomputing 2002}, pp.\  6--17, 2002.
+\newblock \doi{10.1142/9789812799623_0002}.
+
+\bibitem[Bessa et~al.(2026)Bessa, Mazar{\'e}, Szilvasy, Cabannes, Touvron, Picard, Douze, and J{\'e}gou]{bessa2026emeans}
+Bessa, S., Mazar{\'e}, P.-E., Szilvasy, G., Cabannes, L., Touvron, H., Picard, D., Douze, M., and J{\'e}gou, H.
+\newblock {e-means}: outperforming {k-means} (in one-tenth the epochs).
+\newblock arXiv preprint arXiv:2611.09501, 2026.
+\newblock URL \url{https://arxiv.org/abs/2611.09501}.
+
+\bibitem[Crawford(2018)]{crawford2018cereals}
+Crawford, C.
+\newblock {80 Cereals}.
+\newblock Kaggle dataset, 2018.
+\newblock URL \url{https://www.kaggle.com/datasets/crawford/80-cereals}.
+\newblock Licensed CC BY-SA 3.0; accessed via the mirror documented in Appendix~\ref{app:repro}.
+
+\bibitem[Douze et~al.(2026)Douze, Guzhva, Deng, Johnson, Szilvasy, Mazar{\'e}, Lomeli, Hosseini, and J{\'e}gou]{douze2026faiss}
+Douze, M., Guzhva, A., Deng, C., Johnson, J., Szilvasy, G., Mazar{\'e}, P.-E., Lomeli, M., Hosseini, L., and J{\'e}gou, H.
+\newblock The faiss library.
+\newblock \emph{IEEE Transactions on Big Data}, 12\penalty0 (2):\penalty0 346--361, 2026.
+\newblock \doi{10.1109/TBDATA.2025.3618474}.
+
+\bibitem[Efron \& Tibshirani(1993)Efron and Tibshirani]{efron1993introduction}
+Efron, B. and Tibshirani, R.~J.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman \& Hall, New York, 1993.
+\newblock \doi{10.1201/9780429246593}.
+
+\bibitem[Fr{\"a}nti \& Sieranoja(2019)Fr{\"a}nti and Sieranoja]{franti2019initialization}
+Fr{\"a}nti, P. and Sieranoja, S.
+\newblock How much can k-means be improved by using better initialization and repeats?
+\newblock \emph{Pattern Recognition}, 93:\penalty0 95--112, 2019.
+\newblock \doi{10.1016/j.patcog.2019.04.014}.
+
+\bibitem[Hennig(2007)]{hennig2007clusterwise}
+Hennig, C.
+\newblock Cluster-wise assessment of cluster stability.
+\newblock \emph{Computational Statistics \& Data Analysis}, 52\penalty0 (1):\penalty0 258--271, 2007.
+\newblock \doi{10.1016/j.csda.2006.11.025}.
+
+\bibitem[Holm(1979)]{holm1979simple}
+Holm, S.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6\penalty0 (2):\penalty0 65--70, 1979.
+\newblock URL \url{https://www.jstor.org/stable/4615733}.
+
+\bibitem[Hubert \& Arabie(1985)Hubert and Arabie]{hubert1985comparing}
+Hubert, L. and Arabie, P.
+\newblock Comparing partitions.
+\newblock \emph{Journal of Classification}, 2\penalty0 (1):\penalty0 193--218, 1985.
+\newblock \doi{10.1007/BF01908075}.
+
+\bibitem[Lloyd(1982)]{lloyd1982least}
+Lloyd, S.~P.
+\newblock Least squares quantization in {PCM}.
+\newblock \emph{IEEE Transactions on Information Theory}, 28\penalty0 (2):\penalty0 129--137, 1982.
+\newblock \doi{10.1109/TIT.1982.1056489}.
+
+\bibitem[Milligan \& Cooper(1985)Milligan and Cooper]{milligan1985examination}
+Milligan, G.~W. and Cooper, M.~C.
+\newblock An examination of procedures for determining the number of clusters in a data set.
+\newblock \emph{Psychometrika}, 50\penalty0 (2):\penalty0 159--179, 1985.
+\newblock \doi{10.1007/BF02294245}.
+
+\bibitem[Murtagh \& Legendre(2014)Murtagh and Legendre]{murtagh2014wards}
+Murtagh, F. and Legendre, P.
+\newblock Ward's hierarchical agglomerative clustering method: Which algorithms implement {Ward's} criterion?
+\newblock \emph{Journal of Classification}, 31\penalty0 (3):\penalty0 274--295, 2014.
+\newblock \doi{10.1007/s00357-014-9161-z}.
+
+\bibitem[Pedregosa et~al.(2011)Pedregosa, Varoquaux, Gramfort, Michel, Thirion, Grisel, Blondel, Prettenhofer, Weiss, Dubourg, Vanderplas, Passos, Cournapeau, Brucher, Perrot, and Duchesnay]{pedregosa2011scikit}
+Pedregosa, F., Varoquaux, G., Gramfort, A., Michel, V., Thirion, B., Grisel, O., Blondel, M., Prettenhofer, P., Weiss, R., Dubourg, V., Vanderplas, J., Passos, A., Cournapeau, D., Brucher, M., Perrot, M., and Duchesnay, {\'E}.
+\newblock Scikit-learn: Machine learning in {Python}.
+\newblock \emph{Journal of Machine Learning Research}, 12:\penalty0 2825--2830, 2011.
+\newblock URL \url{https://jmlr.org/papers/v12/pedregosa11a.html}.
+
+\bibitem[Rousseeuw(1987)]{rousseeuw1987silhouettes}
+Rousseeuw, P.~J.
+\newblock Silhouettes: A graphical aid to the interpretation and validation of cluster analysis.
+\newblock \emph{Journal of Computational and Applied Mathematics}, 20:\penalty0 53--65, 1987.
+\newblock \doi{10.1016/0377-0427(87)90125-7}.
+
+\bibitem[Steinley(2006)]{steinley2006kmeans}
+Steinley, D.
+\newblock K-means clustering: A half-century synthesis.
+\newblock \emph{British Journal of Mathematical and Statistical Psychology}, 59\penalty0 (1):\penalty0 1--34, 2006.
+\newblock \doi{10.1348/000711005X48266}.
+
+\bibitem[Vinh et~al.(2010)Vinh, Epps, and Bailey]{vinh2010information}
+Vinh, N.~X., Epps, J., and Bailey, J.
+\newblock Information theoretic measures for clusterings comparison: Variants, properties, normalization and correction for chance.
+\newblock \emph{Journal of Machine Learning Research}, 11\penalty0 (95):\penalty0 2837--2854, 2010.
+\newblock URL \url{https://jmlr.org/papers/v11/vinh10a.html}.
+
+\bibitem[von Luxburg(2010)]{vonluxburg2010clustering}
+von Luxburg, U.
+\newblock Clustering stability: An overview.
+\newblock \emph{Foundations and Trends in Machine Learning}, 2\penalty0 (3):\penalty0 235--274, 2010.
+\newblock \doi{10.1561/2200000008}.
+
+\bibitem[Ward(1963)]{ward1963hierarchical}
+Ward, Jr., J.~H.
+\newblock Hierarchical grouping to optimize an objective function.
+\newblock \emph{Journal of the American Statistical Association}, 58\penalty0 (301):\penalty0 236--244, 1963.
+\newblock \doi{10.1080/01621459.1963.10500845}.
+
+\end{thebibliography}

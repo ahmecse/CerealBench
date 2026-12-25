@@ -1,0 +1,92 @@
+{
+  "best_of_n_20": {
+    "emeans": {
+      "expected_best_sse": 12.520119580018804,
+      "n_runs": 20,
+      "n_runs_below_ward_in_100": 11,
+      "prob_beats_ward": 0.9260206769982757
+    },
+    "kmeans_pp": {
+      "expected_best_sse": 12.485403798800991,
+      "n_runs": 20,
+      "n_runs_below_ward_in_100": 20,
+      "prob_beats_ward": 0.9934040562871407
+    },
+    "kmeans_random": {
+      "expected_best_sse": 12.65076088720698,
+      "n_runs": 20,
+      "n_runs_below_ward_in_100": 5,
+      "prob_beats_ward": 0.6806905580101457
+    },
+    "omeans": {
+      "expected_best_sse": 12.458288702814993,
+      "n_runs": 20,
+      "n_runs_below_ward_in_100": 26,
+      "prob_beats_ward": 0.9989011042168742
+    }
+  },
+  "best_of_n_5": {
+    "emeans": {
+      "expected_best_sse": 12.796888214012217,
+      "n_runs": 5,
+      "n_runs_below_ward_in_100": 11,
+      "prob_beats_ward": 0.44867832012530096
+    },
+    "kmeans_pp": {
+      "expected_best_sse": 12.754991201022964,
+      "n_runs": 5,
+      "n_runs_below_ward_in_100": 20,
+      "prob_beats_ward": 0.6806905580101457
+    },
+    "kmeans_random": {
+      "expected_best_sse": 13.193324921180203,
+      "n_runs": 5,
+      "n_runs_below_ward_in_100": 5,
+      "prob_beats_ward": 0.23041004671159315
+    },
+    "omeans": {
+      "expected_best_sse": 12.642371914394188,
+      "n_runs": 5,
+      "n_runs_below_ward_in_100": 26,
+      "prob_beats_ward": 0.7860367295934306
+    }
+  },
+  "d": 9,
+  "k": 6,
+  "missing_by_feature": {
+    "calories": 0,
+    "carbo": 1,
+    "fat": 0,
+    "fiber": 0,
+    "potass": 2,
+    "protein": 0,
+    "sodium": 0,
+    "sugars": 1,
+    "vitamins": 0
+  },
+  "n": 77,
+  "n_complete_rows": 74,
+  "n_missing_cells": 4,
+  "rep_seeds": {
+    "emeans": 15,
+    "kmeans_pp": 25,
+    "kmeans_random": 4,
+    "omeans": 24,
+    "ward": 0
+  },
+  "representative_seeds": {
+    "emeans": 15,
+    "kmeans_pp": 25,
+    "kmeans_random": 4,
+    "omeans": 24,
+    "ward": 0
+  },
+  "seed_stability": {
+    "emeans": 0.7101198506083086,
+    "kmeans_pp": 0.6476478716097083,
+    "kmeans_random": 0.5877508037986249,
+    "omeans": 0.6567330046203583,
+    "ward": NaN
+  },
+  "ward_sse": 12.705197114229879
+}

@@ -1,0 +1,103 @@
+%%%%%%%% CEREALBENCH PROJECT OBJECTIVE — PROFESSOR REVIEW %%%%%%%%%%%
+
+\documentclass[10pt,letterpaper]{article}
+
+% Compact single-column layout
+\usepackage[
+  top=0.55in,
+  bottom=0.55in,
+  left=0.85in,
+  right=0.85in
+]{geometry}
+
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext}
+\usepackage{newtxmath}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{titlesec}
+
+% Numbered IEEE-style citations compatible with IEEEtranN
+\usepackage[numbers,sort&compress]{natbib}
+
+% Load xurl before hyperref for improved URL line breaking
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+% Compact section formatting
+\titleformat{\section}
+  {\normalfont\large\bfseries}
+  {\thesection.}
+  {0.4em}
+  {}
+
+\titlespacing*{\section}{0pt}{5pt}{3pt}
+
+% Paragraph and bibliography spacing
+\setlength{\parindent}{1.25em}
+\setlength{\parskip}{2pt}
+\setlength{\bibsep}{2pt}
+\renewcommand{\bibfont}{\small}
+
+\hypersetup{
+  pdftitle={CerealBench: Benchmarking e-means, o-means, k-means, and Hierarchical Clustering for Better Breakfasts},
+  pdfauthor={Ahmed Shmels Muhe},
+  pdfsubject={Project Objective for Professor Review},
+  pdfkeywords={
+    clustering,
+    k-means,
+    k-means++,
+    e-means,
+    o-means,
+    hierarchical clustering,
+    Ward linkage,
+    clustering evaluation,
+    cereal nutritional data
+  }
+}
+
+\begin{document}
+
+% Centered title and author information
+\begin{center}
+  {\fontsize{16}{18}\selectfont\bfseries
+CerealBench: Benchmarking e-means, o-means, \textit{k}-means,\\
+and Hierarchical Clustering on Breakfast Cereal Data\par}
+
+  \vspace{5pt}
+
+  {\normalsize Ahmed Shmels Muhe\par}
+  \vspace{1pt}
+  {\small School of Software Technology\par}
+  {\small Dalian University of Technology, Dalian, China\par}
+  \vspace{1pt}
+  {\small \href{mailto:ahmecse@qq.com}{ahmecse@qq.com}\par}
+\end{center}
+
+\vspace{6pt}
+
+\section*{Project Objective}
+
+CerealBench will compare five clustering configurations using nutritional data from 77 breakfast cereals in the Kaggle ``80 Cereals'' dataset \cite{crawford2018cereals}: Lloyd's $k$-means with random initialization \cite{lloyd1982least}, Lloyd's $k$-means with $k$-means++ initialization \cite{arthur2007kmeans}, e-means with random initialization \cite{bessa2026emeans}, o-means with its default configuration \cite{owlgebra2026omeans}, and agglomerative hierarchical clustering with Ward linkage \cite{ward1963hierarchical,murtagh2014wards}.
+
+All configurations will use the same nine nutritional features, Min--Max scaling, and a fixed six-cluster setting ($k=6$). Ward linkage will be the primary hierarchical configuration. Average, complete, and single linkage will also be evaluated to determine whether the resulting partitions depend on the linkage criterion.
+
+Scikit-learn will be used for the $k$-means and hierarchical baselines and for the shared evaluation metrics \cite{pedregosa2011scikit}. FAISS-based implementations will be used for e-means and o-means \cite{douze2026faiss}.
+
+A shared evaluation procedure will be applied to the final cluster assignments from every method. The common metrics will be within-cluster sum of squared errors (SSE), silhouette score, cluster sizes, adjusted Rand index (ARI), and normalized mutual information (NMI). SSE will be recomputed from the input data and final labels for every method, including hierarchical clustering, rather than combining library-specific loss values. ARI and NMI will measure pairwise agreement between partitions, not classification accuracy, because the dataset does not provide ground-truth cluster labels.
+
+Stability will be assessed across random initializations for the stochastic methods and across data subsamples for all methods. This repeated-run design is motivated by evidence that better initialization and repeated runs can materially affect $k$-means results \cite{franti2019initialization}. Runtime will be measured separately for each implementation and hardware configuration and compared only when the comparison is meaningful.
+
+The objective is to determine whether e-means or o-means provides lower SSE, better cluster quality, or more consistent partitions than the $k$-means and hierarchical baselines on this dataset. The analysis will compare cluster composition, quality, stability, and computational cost without assuming that a newer method is inherently better. Conclusions will be limited to the results observed in this small-data setting.
+
+\vspace{4pt}
+
+\noindent\textbf{Index Terms---}Clustering, $k$-means, $k$-means++,
+e-means, o-means, hierarchical clustering, Ward linkage, cereal
+nutritional data, clustering evaluation.
+
+\vspace{4pt}
+
+\bibliographystyle{IEEEtranN}
+\bibliography{references}
+\end{document}

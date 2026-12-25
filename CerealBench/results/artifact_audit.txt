@@ -1,0 +1,71 @@
+Artifact audit: 70/70 checks passed, 0 failed
+[PASS] main: 500 rows (5 methods x 100 seeds)
+[PASS] main: 100 seeds per method
+[PASS] main: no non-finite SSE/silhouette
+[PASS] main: all runs have six non-empty clusters
+[PASS] main: all SSE non-negative
+[PASS] main: all silhouette in [-1,1]
+[PASS] main labels: 500 arrays
+[PASS] linkage: four linkages
+[PASS] subsample: five methods
+[PASS] subsample: ARI means in [0,1]
+[PASS] subsample metrics: 500 rows
+[PASS] subsample labels: indices + 5x100
+[PASS] missing sensitivity: 750 rows
+[PASS] missing sensitivity: three scenarios x 50 seeds
+[PASS] schedule: 400 rows
+[PASS] schedule: four arms
+[PASS] epoch: 300 rows
+[PASS] k sensitivity: 900 rows
+[PASS] runtime: eight methods
+[PASS] runtime raw: 960 rows
+[PASS] runtime: positive medians
+[PASS] agreement: 10 pairs
+[PASS] agreement: ARI and NMI in [0,1]
+[PASS] Ward SSE = 12.705
+[PASS] e-means SSE mean = 13.508
+[PASS] o-means SSE mean = 13.773
+[PASS] Ward has lowest mean SSE
+[PASS] Ward has highest mean silhouette
+[PASS] e-means has lowest stochastic SSE mean
+[PASS] hierarchical analysis record exists
+[PASS] hierarchical: Ward cut yields sizes 22,19,17,11,5,3
+[PASS] hierarchical: Ward dendrogram matches scikit-learn (ARI=1)
+[PASS] hierarchical: all four dendrogram assets exist
+[PASS] hierarchical assignments: 77 rows x 4 linkages
+[PASS] GPU: reference o-means sources vendored with pinned hashes
+[PASS] GPU: preflight and GPU runner scripts present
+[PASS] GPU: setup guide and requirements present
+[PASS] o-means validation record exists
+[PASS] o-means: schedules match reference for T=1,2,5,10,20
+[PASS] o-means: 13 of 15 no-revival throughput runs match e-means SSE
+[PASS] data SHA-256 matches manuscript
+[PASS] data: 77 rows x 16 columns
+[PASS] artifact exists: paper\main.pdf
+[PASS] artifact exists: paper\main.tex
+[PASS] artifact exists: paper\references.bib
+[PASS] artifact exists: paper\icml2026.sty
+[PASS] artifact exists: paper\icml2026.bst
+[PASS] artifact exists: paper\forloop.sty
+[PASS] artifact exists: paper\figures\fig_quality.pdf
+[PASS] artifact exists: paper\figures\fig_stability_schedule.pdf
+[PASS] artifact exists: paper\figures\fig_agreement.pdf
+[PASS] artifact exists: paper\figures\fig_ward_dendrogram.pdf
+[PASS] artifact exists: paper\figures\fig_linkage_dendrograms.pdf
+[PASS] PDF: at least 17 pages including hierarchical appendix figures
+[PASS] PDF: preprint notice present
+[PASS] PDF: GPU pending-status appendix present
+[PASS] PDF: no unresolved references
+[PASS] PDF: no unresolved [??]
+[PASS] PDF: letter page size
+[PASS] PDF: metadata title present
+[PASS] PDF: metadata author present
+[PASS] PDF: Conclusion starts on page 8
+[PASS] PDF: main body ends by page 8 (impact statement starts page 9)
+[PASS] PDF: References start on page 9
+[PASS] PDF: all fonts embedded
+[PASS] PDF: vector figures present (at least 5 figures)
+[PASS] PDF: Ward dendrogram caption present
+[PASS] PDF: linkage comparison caption present
+[PASS] BibTeX: every cited key resolved
+[PASS] BibTeX: at least 15 references cited

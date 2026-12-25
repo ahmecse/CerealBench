@@ -1,0 +1,83 @@
+{
+  "all_schedules_match": true,
+  "dense_limit_audit": {
+    "description": "nepochs=5, throughput batch law, shared initial centres, same seed; count runs where neither e-means nor OmeansCPU revived a cluster",
+    "differences": [
+      {
+        "seed": 28,
+        "sse_diff_e_minus_o": 1.7751762194197571
+      },
+      {
+        "seed": 47,
+        "sse_diff_e_minus_o": -0.31549500493038884
+      }
+    ],
+    "identical_sse_within_1e-5": 13,
+    "no_revival_runs_compared": 15,
+    "seeds_checked": 100
+  },
+  "note": "At k=6 the reference schedule sets nlist=nprobe=6, so every coarse cell and every centroid is scored; dense assignment is exact. Differences in the no-revival audit are consistent with FP16 assignment boundary flips in the o-means port versus FP32 NumpyEmeans.",
+  "reference_commit": "9ecbf0c2a2f4ca7a771b552badc145584b09e1a6",
+  "schedule_parity": [
+    {
+      "alpha0": 0.09535409040589522,
+      "batch_law": "throughput",
+      "batch_size": 2,
+      "fields_match_reference": true,
+      "nepochs": 1,
+      "nlist": 6,
+      "nprobe": 6,
+      "rebuild_every": 20,
+      "steps_match_reference": true,
+      "total_steps": 39
+    },
+    {
+      "alpha0": 0.16540085959684828,
+      "batch_law": "throughput",
+      "batch_size": 4,
+      "fields_match_reference": true,
+      "nepochs": 2,
+      "nlist": 6,
+      "nprobe": 6,
+      "rebuild_every": 10,
+      "steps_match_reference": true,
+      "total_steps": 40
+    },
+    {
+      "alpha0": 0.28021592199107104,
+      "batch_law": "throughput",
+      "batch_size": 8,
+      "fields_match_reference": true,
+      "nepochs": 5,
+      "nlist": 6,
+      "nprobe": 6,
+      "rebuild_every": 5,
+      "steps_match_reference": true,
+      "total_steps": 50
+    },
+    {
+      "alpha0": 0.4860615226127844,
+      "batch_law": "throughput",
+      "batch_size": 16,
+      "fields_match_reference": true,
+      "nepochs": 10,
+      "nlist": 6,
+      "nprobe": 6,
+      "rebuild_every": 5,
+      "steps_match_reference": true,
+      "total_steps": 50
+    },
+    {
+      "alpha0": 0.8431205553415573,
+      "batch_law": "throughput",
+      "batch_size": 32,
+      "fields_match_reference": true,
+      "nepochs": 20,
+      "nlist": 6,
+      "nprobe": 6,
+      "rebuild_every": 5,
+      "steps_match_reference": true,
+      "total_steps": 60
+    }
+  ]
+}

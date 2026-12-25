@@ -1,0 +1,15 @@
+# Local environments and toolchains
+.venv/
+tools/
+__pycache__/
+*.pyc
+
+# Local PDF previews and LaTeX intermediates
+paper/preview/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.blg
+
+# Packaged release archive
+CerealBench_release.zip

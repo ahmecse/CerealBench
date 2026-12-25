@@ -1,0 +1,13 @@
+# Compatibility pins for Python 3.10 / 3.11.
+#
+# The main requirements-gpu.txt pins follow the CPU benchmark (Python >= 3.12).
+# This fallback set is for servers that only provide Python 3.10 (for example
+# the InspurSvr1 RTX 4090 host) and is paired with torch==2.6.0+cu124.
+#
+# It covers the complete import surface used by the GPU wrappers:
+# numpy, pandas, scipy, scikit-learn, and faiss-cpu.
+numpy==2.2.6
+pandas==2.3.3
+scipy==1.15.3
+scikit-learn==1.6.1
+faiss-cpu==1.16.1

@@ -1,0 +1,154 @@
+=== MAIN SUMMARY ===
+       method          display  n_runs  sse_mean  sse_sd  sse_median  sse_q1  sse_q3  sse_min  sse_max  sse_mean_ci_low  sse_mean_ci_high  sil_mean  sil_sd  sil_median  sil_min  sil_max  sil_mean_ci_low  sil_mean_ci_high  min_size_median  min_size_min  min_size_max  nonempty_all_k
+kmeans_random k-means (random)     100   14.5795  1.2966     14.5686 13.7410 15.3291  12.4742  18.6144          14.3258           14.8384    0.2489  0.0479      0.2564   0.1088   0.3173           0.2394            0.2581              5.0             1            11            True
+    kmeans_pp        k-means++     100   13.8195  0.9789     13.7903 12.8149 14.4473  12.4565  16.6613          13.6307           14.0115    0.2783  0.0332      0.2874   0.1852   0.3181           0.2716            0.2846              3.0             1            10            True
+       emeans          e-means     100   13.5081  0.6466     13.5176 12.8830 13.8763  12.4565  15.7396          13.3842           13.6348    0.2855  0.0278      0.2888   0.1851   0.3181           0.2798            0.2908              5.0             3            11            True
+       omeans          o-means     100   13.7734  1.1239     13.7174 12.6414 14.5538  12.4565  17.7216          13.5611           13.9936    0.2668  0.0516      0.2868   0.1160   0.3181           0.2567            0.2766              4.0             2            11            True
+         ward             Ward     100   12.7052  0.0000     12.7052 12.7052 12.7052  12.7052  12.7052          12.7052           12.7052    0.3131  0.0000      0.3131   0.3131   0.3131           0.3131            0.3131              3.0             3             3            True
+
+=== STAT TESTS ===
+-- sse --
+                      pair                                          test  mean_diff_a_minus_b   p_raw  p_holm  effect_size
+kmeans_random vs kmeans_pp                    Mann-Whitney U (two-sided)              0.76000 0.00001 0.00005      0.35740
+   kmeans_random vs emeans                   paired Wilcoxon signed-rank              1.07139 0.00000 0.00000      0.70182
+   kmeans_random vs omeans                   paired Wilcoxon signed-rank              0.80604 0.00000 0.00000      0.60727
+     kmeans_random vs ward one-sample Wilcoxon signed-rank vs fixed Ward              1.87427 0.00000 0.00000      0.97941
+       kmeans_pp vs emeans                    Mann-Whitney U (two-sided)              0.31139 0.02153 0.06459      0.18820
+       kmeans_pp vs omeans                    Mann-Whitney U (two-sided)              0.04604 0.39430 0.39430      0.06980
+         kmeans_pp vs ward                    Mann-Whitney U (two-sided)              1.11427 0.00000 0.00000      0.60000
+          emeans vs omeans                   paired Wilcoxon signed-rank             -0.26534 0.08941 0.17881     -0.19564
+            emeans vs ward one-sample Wilcoxon signed-rank vs fixed Ward              0.80288 0.00000 0.00000      0.92238
+            omeans vs ward one-sample Wilcoxon signed-rank vs fixed Ward              1.06822 0.00000 0.00000      0.80554
+-- silhouette --
+                      pair                                          test  mean_diff_a_minus_b   p_raw  p_holm  effect_size
+kmeans_random vs kmeans_pp                    Mann-Whitney U (two-sided)             -0.02941 0.00001 0.00005     -0.36040
+   kmeans_random vs emeans                   paired Wilcoxon signed-rank             -0.03664 0.00000 0.00000     -0.62465
+   kmeans_random vs omeans                   paired Wilcoxon signed-rank             -0.01791 0.00137 0.00549     -0.37051
+     kmeans_random vs ward one-sample Wilcoxon signed-rank vs fixed Ward             -0.06422 0.00000 0.00000     -0.99604
+       kmeans_pp vs emeans                    Mann-Whitney U (two-sided)             -0.00723 0.16770 0.33540     -0.11300
+       kmeans_pp vs omeans                    Mann-Whitney U (two-sided)              0.01149 0.81353 0.81353      0.01940
+         kmeans_pp vs ward                    Mann-Whitney U (two-sided)             -0.03481 0.00000 0.00000     -0.80000
+          emeans vs omeans                   paired Wilcoxon signed-rank              0.01872 0.01938 0.05815      0.26931
+            emeans vs ward one-sample Wilcoxon signed-rank vs fixed Ward             -0.02758 0.00000 0.00000     -0.97069
+            omeans vs ward one-sample Wilcoxon signed-rank vs fixed Ward             -0.04630 0.00000 0.00000     -0.84911
+
+=== SEED STABILITY ===
+       method  mean_pairwise_ari  sd_pairwise_ari  ci_low  ci_high  n_pairs          note
+kmeans_random             0.5878           0.1479  0.5604   0.6233     4950              
+    kmeans_pp             0.6476           0.1267  0.6254   0.6773     4950              
+       emeans             0.7101           0.1190  0.6862   0.7371     4950              
+       omeans             0.6567           0.1582  0.6249   0.6958     4950              
+         ward                NaN              NaN     NaN      NaN        0 deterministic
+
+=== REPRESENTATIVE AGREEMENT ===
+ method_a      method_b    ari    nmi
+kmeans_pp kmeans_random 0.6180 0.7378
+   emeans kmeans_random 0.8201 0.8331
+   emeans     kmeans_pp 0.6200 0.7293
+   omeans kmeans_random 0.6767 0.7444
+   omeans     kmeans_pp 0.6180 0.7120
+   omeans        emeans 0.7419 0.7975
+     ward kmeans_random 0.7922 0.8273
+     ward     kmeans_pp 0.6530 0.7618
+     ward        emeans 0.7747 0.8292
+     ward        omeans 0.7568 0.8130
+
+=== SCHEDULE ABLATION ===
+         arm  sse_mean  sse_sd  sse_median  sil_mean  sil_sd  batch_size  alpha0  total_steps  splits_mean  sse_ci_low  sse_ci_high
+   e_quality   13.5081  0.6466     13.5176    0.2855  0.0278           1  0.0431          385         9.08     13.3842      13.6348
+e_throughput   13.2178  0.6943     13.2036    0.2915  0.0295           8  0.2802           50         1.63     13.0872      13.3554
+   o_quality   13.6003  0.8680     13.4706    0.2733  0.0438           1  0.0431          385         4.10     13.4299      13.7719
+o_throughput   13.7734  1.1239     13.7174    0.2668  0.0516           8  0.2802           50         0.73     13.5611      13.9936
+
+                            contrast        arm_a        arm_b   mean_a   mean_b  mean_diff_a_minus_b  diff_ci_low  diff_ci_high  statistic   p_raw  effect_size                 effect_name  p_holm
+      e-means: quality vs throughput    e_quality e_throughput 13.50808 13.21785              0.29023      0.11121       0.47089     1551.0 0.00297      0.34736 matched-pairs rank-biserial 0.00892
+      o-means: quality vs throughput    o_quality o_throughput 13.60032 13.77342             -0.17310     -0.44432       0.10874     2075.0 0.27798     -0.12687 matched-pairs rank-biserial 0.53086
+   quality batch: e-means vs o-means    e_quality    o_quality 13.50808 13.60032             -0.09224     -0.31001       0.12614     2067.0 0.26543     -0.13023 matched-pairs rank-biserial 0.53086
+throughput batch: e-means vs o-means e_throughput o_throughput 13.21785 13.77342             -0.55558     -0.79560      -0.32290      778.5 0.00002     -0.54246 matched-pairs rank-biserial 0.00008
+
+=== MISSING SENSITIVITY ===
+  impute        method  n  sse_mean  sse_sd  sil_mean  sil_sd  sse_rank
+complete        emeans 74   12.6606  0.6703    0.2962  0.0310         2
+complete     kmeans_pp 74   12.9736  1.0150    0.2899  0.0406         3
+complete kmeans_random 74   13.4009  1.0485    0.2785  0.0405         5
+complete        omeans 74   12.9951  1.0204    0.2841  0.0433         4
+complete          ward 74   11.8595  0.0000    0.3276  0.0000         1
+    mean        emeans 77   13.7372  0.7990    0.2700  0.0408         2
+    mean     kmeans_pp 77   13.9248  1.0442    0.2740  0.0354         4
+    mean kmeans_random 77   14.4809  1.3044    0.2487  0.0513         5
+    mean        omeans 77   13.8281  1.1460    0.2648  0.0520         3
+    mean          ward 77   12.7122  0.0000    0.3127  0.0000         1
+  median        emeans 77   13.5679  0.6626    0.2812  0.0315         2
+  median     kmeans_pp 77   13.8873  1.0350    0.2760  0.0359         4
+  median kmeans_random 77   14.5386  1.2511    0.2464  0.0501         5
+  median        omeans 77   13.6925  1.1680    0.2693  0.0525         3
+  median          ward 77   12.7052  0.0000    0.3131  0.0000         1
+
+=== EPOCH BUDGET ===
+method  nepochs  batch_size  total_steps  sse_mean  sse_sd  sil_mean  sil_sd
+emeans        1           1           77   16.6360  1.7184    0.1952  0.0538
+omeans        1           2           39   16.8936  1.7796    0.1847  0.0584
+emeans        2           1          154   14.1190  0.9054    0.2689  0.0398
+omeans        2           4           40   14.5429  1.3019    0.2416  0.0515
+emeans        5           1          385   13.5465  0.6008    0.2814  0.0305
+omeans        5           8           50   13.6837  1.2858    0.2693  0.0568
+emeans       10           2          390   13.0830  0.6898    0.2959  0.0300
+omeans       10          16           50   13.5011  0.9196    0.2779  0.0387
+emeans       20           4          400   12.8453  0.5063    0.3059  0.0148
+omeans       20          32           60   13.1508  0.7661    0.3005  0.0179
+
+=== K SENSITIVITY ===
+ k        method  sse_mean  sse_sd  sil_mean  sil_sd  sse_rank
+ 3 kmeans_random   23.2893  0.9133    0.2109  0.0181         5
+ 3     kmeans_pp   23.1637  1.0159    0.2172  0.0214         4
+ 3        emeans   22.1615  0.4123    0.2289  0.0149         1
+ 3        omeans   22.4810  0.5819    0.2282  0.0141         2
+ 3          ward   22.8115  0.0000    0.2351  0.0000         3
+ 4 kmeans_random   18.9405  0.9824    0.2488  0.0211         4
+ 4     kmeans_pp   19.4223  1.2207    0.2398  0.0325         5
+ 4        emeans   18.0850  0.2426    0.2631  0.0049         1
+ 4        omeans   18.5920  0.8091    0.2552  0.0278         3
+ 4          ward   18.2098  0.0000    0.2611  0.0000         2
+ 5 kmeans_random   16.3037  1.3127    0.2582  0.0385         4
+ 5     kmeans_pp   16.3545  0.9799    0.2653  0.0258         5
+ 5        emeans   15.5723  0.4644    0.2782  0.0111         2
+ 5        omeans   15.8550  0.9283    0.2670  0.0427         3
+ 5          ward   14.9791  0.0000    0.2855  0.0000         1
+ 6 kmeans_random   14.4580  1.2789    0.2494  0.0492         5
+ 6     kmeans_pp   13.8313  1.0259    0.2803  0.0332         4
+ 6        emeans   13.5465  0.6008    0.2814  0.0305         2
+ 6        omeans   13.6837  1.2858    0.2693  0.0568         3
+ 6          ward   12.7052  0.0000    0.3131  0.0000         1
+ 8 kmeans_random   11.6303  0.9571    0.2396  0.0362         5
+ 8     kmeans_pp   10.5327  0.7212    0.2941  0.0365         2
+ 8        emeans   10.5541  0.6072    0.2731  0.0321         3
+ 8        omeans   10.8729  0.8255    0.2683  0.0405         4
+ 8          ward   10.1857  0.0000    0.3174  0.0000         1
+10 kmeans_random    9.7186  1.1177    0.2355  0.0403         5
+10     kmeans_pp    8.6861  0.4181    0.2903  0.0281         3
+10        emeans    8.4798  0.4592    0.2801  0.0137         2
+10        omeans    8.9463  0.6021    0.2609  0.0329         4
+10          ward    8.4496  0.0000    0.3204  0.0000         1
+
+=== BEST OF N (selected) ===
+       method  n_runs  expected_best_sse  prob_beats_ward  n_runs_below_ward_in_100
+kmeans_random       1            14.5795           0.0500                         5
+kmeans_random       3            13.5333           0.1440                         5
+kmeans_random       5            13.1933           0.2304                         5
+kmeans_random      10            12.8492           0.4162                         5
+kmeans_random      20            12.6508           0.6807                         5
+    kmeans_pp       1            13.8195           0.2000                        20
+    kmeans_pp       3            13.0068           0.4919                        20
+    kmeans_pp       5            12.7550           0.6807                        20
+    kmeans_pp      10            12.5555           0.9049                        20
+    kmeans_pp      20            12.4854           0.9934                        20
+       emeans       1            13.5081           0.1100                        11
+       emeans       3            12.9770           0.2977                        11
+       emeans       5            12.7969           0.4487                        11
+       emeans      10            12.6204           0.7062                        11
+       emeans      20            12.5201           0.9260                        11
+       omeans       1            13.7734           0.2600                        26
+       omeans       3            12.8826           0.5991                        26
+       omeans       5            12.6424           0.7860                        26
+       omeans      10            12.4892           0.9585                        26
+       omeans      20            12.4583           0.9989                        26

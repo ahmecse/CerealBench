@@ -1,0 +1,24 @@
+{
+  "bootstrap_reps": 2000,
+  "experiment": "subsample_stability",
+  "fit_seed": 0,
+  "fixed_init_within_subsamples": true,
+  "fraction": 0.8,
+  "k": 6,
+  "methods": [
+    "kmeans_random",
+    "kmeans_pp",
+    "emeans",
+    "omeans",
+    "ward"
+  ],
+  "n_sub": 62,
+  "stochastic_methods": [
+    "kmeans_random",
+    "kmeans_pp",
+    "emeans",
+    "omeans"
+  ],
+  "subsamples": 100,
+  "subset_seed": 2026
+}

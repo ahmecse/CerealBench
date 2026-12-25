@@ -1,0 +1,9 @@
+# Packages needed alongside CUDA PyTorch for the optional GPU reference scripts.
+# Install CUDA PyTorch separately using the selector at https://pytorch.org/get-started/locally/
+# (Linux CUDA wheels include Triton; native Windows wheels may not).
+faiss-cpu==1.16.1
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.8.0
+pandas==3.1.2
+matplotlib==3.11.2
