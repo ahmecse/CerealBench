@@ -36,7 +36,7 @@ All ten GPU runs returned six non-empty clusters. Five seeds are descriptive, no
 ## Paper
 
 - `CerealBench_ICML2027.zip`: full LaTeX project with the official ICML 2027 style (main.tex, icml2027.sty, icml2027.bst, bibliography, four figures, six tables, compiled PDF).
-- PDF: `docs/assets/CerealBench.pdf`. 8-page main body with all results integrated, then Impact Statement, AI Disclosure Statement, and references. No appendix.
+- PDF: `docs/assets/CerealBench.pdf`. 11 pages: 9-page main body with all results integrated, then Impact Statement, AI Disclosure Statement, and references. No appendix.
 - Title page: Ahmed Shmels Muhe, School of Software Technology, Dalian University of Technology, with the code repository and project page.
 
 ## Repository
