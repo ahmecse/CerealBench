@@ -1,6 +1,8 @@
 # Packages needed alongside CUDA PyTorch for the optional GPU reference scripts.
 # Install CUDA PyTorch separately using the selector at https://pytorch.org/get-started/locally/
 # (Linux CUDA wheels include Triton; native Windows wheels may not).
+# These pins match the CPU benchmark and require Python >= 3.12.
+# For Python 3.10/3.11 use requirements-py310.txt + torch==2.6.0+cu124 instead.
 faiss-cpu==1.16.1
 numpy==2.5.5
 scipy==1.18.1
