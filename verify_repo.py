@@ -55,7 +55,7 @@ def main() -> int:
                 bad_site.append(target)
         check("website local links and assets resolve", not bad_site, str(bad_site[:8]))
         check("website references paper, Overleaf and GPU bundle", all(x in html for x in ("assets/CerealBench.pdf", "assets/CerealBench_Overleaf.zip", "assets/CerealBench_GPU.zip")))
-        check("website has GPU pending notice", "Pending" in html and "GPU verification pending" in html)
+        check("website reports the completed GPU reference check", "GPU reference check complete" in html and "pending" not in html.lower())
     else:
         check("website index exists", False)
 
@@ -87,6 +87,14 @@ def main() -> int:
         "CerealBench/figures/fig_linkage_dendrograms.png",
         "CerealBench/figures/fig_linkage_dendrograms.pdf",
         "CerealBench/results/hierarchical_analysis.json",
+        "CerealBench/results/gpu_omeans/omeans_gpu_runs.csv",
+        "CerealBench/results/gpu_emeans/emeans_gpu_runs.csv",
+        "CerealBench/results/gpu_logs/environment.txt",
+        "CerealBench/results/gpu_logs/gpu_check.log",
+        "CerealBench/results/gpu_summary.json",
+        "CerealBench/results/gpu_comparison.csv",
+        "CerealBench/notes/gpu_verification.md",
+        "CerealBench/paper/tables/tab_gpu.tex",
         "CerealBench/gpu/README.md",
         "CerealBench/gpu/RUN_GPU_SERVER.md",
         "CerealBench/gpu/REFERENCE.md",
@@ -125,11 +133,13 @@ def main() -> int:
             needed = {"main.tex", "references.bib", "icml2026.sty", "icml2026.bst", "forloop.sty", "main.bbl", "README_OVERLEAF.md"}
             check("Overleaf zip contains complete ICML source", needed <= names, str(sorted(needed - names)))
             check("Overleaf zip has figures and tables", any(n.startswith("figures/") for n in names) and any(n.startswith("tables/") for n in names))
+            check("Overleaf zip includes GPU results section and compact tables", "tables/tab_gpu.tex" in names and "figures/fig_ward_dendrogram.pdf" in names and "RTX 4060 Ti" in z.read("main.tex").decode("utf-8", "ignore"))
             check("Overleaf zip integrity", z.testzip() is None)
         with zipfile.ZipFile(ROOT / "CerealBench_GPU.zip") as z:
             names = set(z.namelist())
             needed = {"CerealBench/RUN_GPU_SERVER.md", "CerealBench/gpu/setup_gpu_env.sh", "CerealBench/gpu/run_all_gpu.sh", "CerealBench/gpu/requirements-py310.txt", "CerealBench/gpu/o_means_ref/o_means.py", "CerealBench/scripts/run_gpu_omeans.py"}
             check("GPU zip contains ready-to-run scripts and reference", needed <= names, str(sorted(needed - names)))
+            check("GPU zip contains completed rows, logs, and verification note", {"CerealBench/results/gpu_omeans/omeans_gpu_runs.csv", "CerealBench/results/gpu_emeans/emeans_gpu_runs.csv", "CerealBench/results/gpu_logs/environment.txt", "CerealBench/notes/gpu_verification.md"} <= names)
             check("GPU zip integrity", z.testzip() is None)
     except Exception as exc:  # pragma: no cover - audit output
         check("release archives readable", False, str(exc))
@@ -140,10 +150,9 @@ def main() -> int:
 
         doc = pymupdf.open(ROOT / "CerealBench/paper/main.pdf")
         full = "\n".join(p.get_text() for p in doc)
-        check("paper is 17 pages (8-page main body + references + appendices)", len(doc) == 17, str(len(doc)))
+        check("paper is 14 pages (hard maximum)", len(doc) == 14, str(len(doc)))
         check("paper has Ward dendrogram caption", "Ward dendrogram for the 77 cereals" in full)
-        check("paper has linkage comparison caption", "Linkage comparison on the same 77" in full)
-        check("paper has GPU pending-status appendix", "GPU reference verification" in full and "pending" in full.lower())
+        check("paper reports completed GPU reference verification", "GPU reference verification" in full and "RTX 4060 Ti" in full and "pending" not in full.lower())
         check("paper has no unresolved references", "??" not in full)
         check("paper metadata has author", "Ahmed Shmels Muhe" in (doc.metadata.get("author") or ""))
         impact_page = None

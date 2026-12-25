@@ -1,0 +1,13 @@
+GPU stack is ready for the reference scripts:
+  python: 3.12.3
+  torch: 2.11.0+cu128
+  torch_cuda: 12.8
+  cuda_available: True
+  gpu: NVIDIA GeForce RTX 4060 Ti
+  compute_capability: 8.9
+  total_memory_gb: 8.0
+  triton: 3.6.0
+  faiss: 1.16.1
+
+Next: python scripts/run_gpu_omeans.py --seeds 0 1 2
+      python scripts/run_gpu_emeans.py --seeds 0 1 2

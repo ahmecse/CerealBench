@@ -1,9 +1,14 @@
-# CerealBench GPU run — server quickstart
+# CerealBench GPU run: server quickstart
 
 This bundle is self-contained: data, code, the unmodified official o-means
 CUDA/Triton package, both GPU wrappers, environment setup, and result packaging.
-It is designed for a Linux NVIDIA server. **No GPU numbers are claimed until the
-returned results are verified and added to the paper/README.**
+It is designed for a Linux NVIDIA server.
+
+> **Status: completed.** The reference run for this release used Python 3.12.3,
+> PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, faiss-cpu 1.16.1, and an
+> NVIDIA GeForce RTX 4060 Ti (8 GB) under WSL2. Results are in `results/gpu_*`
+> and `notes/gpu_verification.md`. The commands below remain for a rerun on
+> another compatible GPU.
 
 ## 1. Upload and unzip
 
@@ -104,8 +109,8 @@ bash gpu/run_all_gpu.sh
 
 This runs, with seeds 0 1 2 3 4 by default:
 
-1. `scripts/run_gpu_omeans.py` — unmodified official `Omeans` on the 77×9 data;
-2. `scripts/run_gpu_emeans.py` — FAISS GPU e-means on the same data/seeds;
+1. `scripts/run_gpu_omeans.py`: unmodified official `Omeans` on the 77×9 data;
+2. `scripts/run_gpu_emeans.py`: FAISS GPU e-means on the same data/seeds;
 3. environment and `nvidia-smi` capture;
 4. packaging into `$HOME/cerealbench_gpu_results_<timestamp>.tar.gz`.
 
@@ -128,18 +133,19 @@ From local Windows PowerShell:
 scp -P 7002 "ahmed@8.152.222.100:/mnt/data1/users/ahmed/cerealbench_gpu_results_YYYYMMDD_HHMMSS.tar.gz" "C:\Users\ahmec\Desktop\IELTS Vocabulary\"
 ```
 
-Send the archive back. It will be checked against the CPU results, added to the
-README/site/paper as a GPU verification, and used to update the "GPU pending"
-TODO. Do not delete the archive until it has been received.
+On a rerun, send the archive back for verification. The completed run is already
+reported in `results/gpu_*`, `notes/gpu_verification.md`, the README, the paper,
+and the project page. Do not delete an archive until a copy has been received.
 
 ## 7. If something fails
 
-- **Preflight fails** — send `results/gpu_logs/gpu_check.log` and `nvidia-smi`.
-- **CUDA unavailable / error 804** — the PyTorch build is incompatible with the
+- **Preflight fails**: send `results/gpu_logs/gpu_check.log` and `nvidia-smi`.
+- **CUDA unavailable / error 804**: the PyTorch build is incompatible with the
   GPU. Prefer the `torch==2.6.0+cu124` path on Python 3.10/3.11; do not use an
   old `llm-env` with a cu130 build.
-- **Triton missing** — `pip install triton` inside the activated environment.
-- **SSH drops** — reconnect and `tmux attach -t cerealbench`; the run continues
+- **Triton missing**: `pip install triton` inside the activated environment.
+- **SSH drops**: reconnect and `tmux attach -t cerealbench`; the run continues
   inside tmux. Avoid running long installs in a bare SSH foreground shell.
-- **No GPU numbers yet** — this is expected until the returned archive is
-  verified and merged.
+- **Compatibility error involving `_SPLIT_EPSILON`**: the current
+  `run_gpu_omeans.py` restores the pinned `1e-4` value from commit `9ecbf0c`
+  before importing the reference. See `gpu/REFERENCE.md`.

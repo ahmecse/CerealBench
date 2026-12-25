@@ -86,7 +86,7 @@ def main() -> int:
     check("Ward has highest mean silhouette", summary["sil_mean"].idxmax() == "ward")
     check("e-means has lowest stochastic SSE mean", summary.loc[["kmeans_random", "kmeans_pp", "emeans", "omeans"], "sse_mean"].idxmin() == "emeans")
 
-    # Hierarchical dendrogram analysis (Appendix D, Figures 4-5).
+# Hierarchical dendrogram analysis (Appendix D, Figure 3; linkage comparison in repository).
     hier_path = RESULTS / "hierarchical_analysis.json"
     check("hierarchical analysis record exists", hier_path.exists())
     if hier_path.exists():
@@ -98,7 +98,7 @@ def main() -> int:
     assignments = pd.read_csv(RESULTS / "hierarchical_assignments.csv")
     check("hierarchical assignments: 77 rows x 4 linkages", len(assignments) == 77 and sum(c.endswith("_cluster") for c in assignments.columns) == 4)
 
-    # GPU reference assets (optional runs; not executed on this CPU host).
+    # GPU reference assets and completed five-seed run evidence.
     gpu_ref = ROOT / "gpu" / "o_means_ref"
     expected_gpu = {
         "o_means.py": "32579141523d15655cade49f319ae8122cf2223a60190e5fc19308f737c8421f",
@@ -109,6 +109,27 @@ def main() -> int:
     check("GPU: reference o-means sources vendored with pinned hashes", all((gpu_ref / n).exists() and sha256(gpu_ref / n) == h for n, h in expected_gpu.items()))
     check("GPU: preflight and GPU runner scripts present", all((ROOT / "scripts" / n).exists() for n in ("gpu_check.py", "run_gpu_omeans.py", "run_gpu_emeans.py", "_gpu_common.py")))
     check("GPU: setup guide and requirements present", (ROOT / "gpu" / "README.md").exists() and (ROOT / "gpu" / "requirements-gpu.txt").exists() and (gpu_ref / "LICENSE").exists())
+    for rel in (
+        "results/gpu_omeans/omeans_gpu_runs.csv",
+        "results/gpu_emeans/emeans_gpu_runs.csv",
+        "results/gpu_logs/environment.txt",
+        "results/gpu_logs/gpu_check.log",
+        "results/gpu_logs/nvidia_smi.txt",
+        "results/gpu_summary.json",
+        "results/gpu_comparison.csv",
+        "notes/gpu_verification.md",
+    ):
+        check(f"GPU result artifact exists: {rel}", (ROOT / rel).exists() and (ROOT / rel).stat().st_size > 0)
+    gpu_summary_path = RESULTS / "gpu_summary.json"
+    if gpu_summary_path.exists():
+        gpu_summary = json.loads(gpu_summary_path.read_text(encoding="utf-8"))
+        gpu_o = gpu_summary.get("omeans_gpu", {})
+        gpu_e = gpu_summary.get("emeans_gpu", {})
+        check("GPU: all five o-means seeds returned six non-empty clusters", gpu_o.get("all_six_nonempty") is True and gpu_o.get("min_cluster_size_min", 0) >= 1)
+        check("GPU: all five e-means seeds returned six non-empty clusters", gpu_e.get("all_six_nonempty") is True and gpu_e.get("min_cluster_size_min", 0) >= 1)
+        check("GPU: o-means mean SSE matches reported 14.095", abs(gpu_o.get("mean_sse", 0.0) - 14.0946) < 0.001, str(gpu_o.get("mean_sse")))
+        check("GPU: e-means mean SSE matches reported 13.101", abs(gpu_e.get("mean_sse", 0.0) - 13.1011) < 0.001, str(gpu_e.get("mean_sse")))
+        check("GPU: environment recorded RTX 4060 Ti and torch 2.11.0+cu128", gpu_summary.get("gpu_environment", {}).get("gpu") == "NVIDIA GeForce RTX 4060 Ti" and gpu_summary.get("gpu_environment", {}).get("torch") == "2.11.0+cu128")
 
     # o-means CPU-port validation record (Appendix B).
     validation_path = RESULTS / "omeans_validation.json"
@@ -135,9 +156,9 @@ def main() -> int:
         PAPER / "forloop.sty",
         PAPER / "figures" / "fig_quality.pdf",
         PAPER / "figures" / "fig_stability_schedule.pdf",
-        PAPER / "figures" / "fig_agreement.pdf",
         PAPER / "figures" / "fig_ward_dendrogram.pdf",
         PAPER / "figures" / "fig_linkage_dendrograms.pdf",
+        PAPER / "tables" / "tab_gpu.tex",
     ]
     for p in required:
         check(f"artifact exists: {p.relative_to(ROOT)}", p.exists() and p.stat().st_size > 0)
@@ -157,9 +178,10 @@ def main() -> int:
                 for key in ("6. Conclusion", "Broader Impact Statement", "References"):
                     if t.startswith(key):
                         page_positions.setdefault(key, (i + 1, float(block[1])))
-        check("PDF: at least 17 pages including hierarchical appendix figures", len(doc) >= 17, str(len(doc)))
+        check("PDF: exactly 14 pages (hard maximum)", len(doc) == 14, str(len(doc)))
         check("PDF: preprint notice present", "Preprint" in full_text)
-        check("PDF: GPU pending-status appendix present", "GPU reference verification" in full_text and "pending" in full_text.lower())
+        check("PDF: GPU reference verification appendix present", "GPU reference verification" in full_text and "RTX 4060 Ti" in full_text)
+        check("PDF: no pending-GPU language remains", "pending" not in full_text.lower())
         check("PDF: no unresolved references", "??" not in full_text, "found ??")
         check("PDF: no unresolved [??]", "[?]" not in full_text and "undefined" not in full_text)
         check("PDF: letter page size", all(abs(p.rect.width - 612) < 1 and abs(p.rect.height - 792) < 1 for p in doc))
@@ -178,9 +200,9 @@ def main() -> int:
                 if f[1] in ("n/a", ""):
                     unembedded.add(f[3])
         check("PDF: all fonts embedded", len(unembedded) == 0, str(sorted(unembedded)))
-        check("PDF: vector figures present (at least 5 figures)", full_text.count("Figure ") >= 5)
+        check("PDF: three figure captions present", all(f"Figure {i}." in full_text for i in (1, 2, 3)))
         check("PDF: Ward dendrogram caption present", "Ward dendrogram for the 77 cereals" in full_text)
-        check("PDF: linkage comparison caption present", "Linkage comparison on the same 77" in full_text)
+        check("PDF: GPU table caption present", "GPU reference verification on shared seeds 0 to 4" in full_text)
         page_count = len(doc)
     else:
         page_count = 0

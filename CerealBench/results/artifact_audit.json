@@ -187,6 +187,71 @@
     },
     {
       "detail": "",
+      "name": "GPU result artifact exists: results/gpu_omeans/omeans_gpu_runs.csv",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: results/gpu_emeans/emeans_gpu_runs.csv",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: results/gpu_logs/environment.txt",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: results/gpu_logs/gpu_check.log",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: results/gpu_logs/nvidia_smi.txt",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: results/gpu_summary.json",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: results/gpu_comparison.csv",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU result artifact exists: notes/gpu_verification.md",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU: all five o-means seeds returned six non-empty clusters",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU: all five e-means seeds returned six non-empty clusters",
+      "passed": true
+    },
+    {
+      "detail": "14.094591677690266",
+      "name": "GPU: o-means mean SSE matches reported 14.095",
+      "passed": true
+    },
+    {
+      "detail": "13.101147655628333",
+      "name": "GPU: e-means mean SSE matches reported 13.101",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "GPU: environment recorded RTX 4060 Ti and torch 2.11.0+cu128",
+      "passed": true
+    },
+    {
+      "detail": "",
       "name": "o-means validation record exists",
       "passed": true
     },
@@ -252,11 +317,6 @@
     },
     {
       "detail": "",
-      "name": "artifact exists: paper\\figures\\fig_agreement.pdf",
-      "passed": true
-    },
-    {
-      "detail": "",
       "name": "artifact exists: paper\\figures\\fig_ward_dendrogram.pdf",
       "passed": true
     },
@@ -266,8 +326,13 @@
       "passed": true
     },
     {
-      "detail": "17",
-      "name": "PDF: at least 17 pages including hierarchical appendix figures",
+      "detail": "",
+      "name": "artifact exists: paper\\tables\\tab_gpu.tex",
+      "passed": true
+    },
+    {
+      "detail": "14",
+      "name": "PDF: exactly 14 pages (hard maximum)",
       "passed": true
     },
     {
@@ -277,7 +342,12 @@
     },
     {
       "detail": "",
-      "name": "PDF: GPU pending-status appendix present",
+      "name": "PDF: GPU reference verification appendix present",
+      "passed": true
+    },
+    {
+      "detail": "",
+      "name": "PDF: no pending-GPU language remains",
       "passed": true
     },
     {
@@ -306,17 +376,17 @@
       "passed": true
     },
     {
-      "detail": "(8, 557.4061889648438)",
+      "detail": "(8, 630.3601684570312)",
       "name": "PDF: Conclusion starts on page 8",
       "passed": true
     },
     {
-      "detail": "(9, 67.84716033935547)",
+      "detail": "(9, 156.18817138671875)",
       "name": "PDF: main body ends by page 8 (impact statement starts page 9)",
       "passed": true
     },
     {
-      "detail": "(9, 247.29217529296875)",
+      "detail": "(9, 335.6331481933594)",
       "name": "PDF: References start on page 9",
       "passed": true
     },
@@ -327,7 +397,7 @@
     },
     {
       "detail": "",
-      "name": "PDF: vector figures present (at least 5 figures)",
+      "name": "PDF: three figure captions present",
       "passed": true
     },
     {
@@ -337,7 +407,7 @@
     },
     {
       "detail": "",
-      "name": "PDF: linkage comparison caption present",
+      "name": "PDF: GPU table caption present",
       "passed": true
     },
     {
@@ -352,7 +422,7 @@
     }
   ],
   "failed": [],
-  "passed": 70,
-  "pdf_pages": 17,
-  "total": 70
+  "passed": 84,
+  "pdf_pages": 14,
+  "total": 84
 }

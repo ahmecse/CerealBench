@@ -7,6 +7,10 @@ port so that all results are reproducible on a CPU-only machine.
 Requirements: NVIDIA GPU (compute capability >= 8.0), CUDA-enabled PyTorch,
 Triton, and faiss-cpu (for faiss.contrib.e_means.base).  See gpu/README.md.
 
+FAISS 1.16.1 no longer exports ``_SPLIT_EPSILON``, which the pinned o-means
+reference imports.  The wrapper restores the pinned value (1e-4 from commit
+9ecbf0c) before importing the reference; the reference source is unchanged.
+
 Example on a GPU machine:
     python scripts/run_gpu_omeans.py --seeds 0 1 2
     python scripts/run_gpu_omeans.py --seeds 0 1 2 3 4 --nepochs 5
@@ -38,6 +42,25 @@ def build_parser() -> argparse.ArgumentParser:
     return p
 
 
+def _ensure_faiss_split_epsilon() -> bool:
+    """Restore the pinned constant missing from faiss-cpu 1.16.1.
+
+    The reference o-means trainer imports ``_SPLIT_EPSILON`` from
+    ``faiss.contrib.e_means.base``.  FAISS 1.16.1 does not export it, although
+    the pinned value in the owlgebra-ai/faiss source is 1e-4.  This compatible
+    default restores that constant for this process only; the vendored
+    reference files remain byte-for-byte unchanged.
+    """
+    try:
+        import faiss.contrib.e_means.base as emeans_base
+    except Exception:
+        return False
+    if hasattr(emeans_base, "_SPLIT_EPSILON"):
+        return False
+    emeans_base._SPLIT_EPSILON = 1e-4
+    return True
+
+
 def main() -> int:
     args = build_parser().parse_args()
     # Import helper lazily so --help works on CPU-only machines.
@@ -51,6 +74,14 @@ def main() -> int:
         return 0
 
     import torch
+    restored_epsilon = _ensure_faiss_split_epsilon()
+    if restored_epsilon:
+        print(
+            "Compatibility note: FAISS 1.16.1 omits _SPLIT_EPSILON required by "
+            "the pinned o-means reference. For this run only, restored the "
+            "pinned value 1e-4 from owlgebra-ai/faiss commit 9ecbf0c before "
+            "importing Omeans."
+        )
     from o_means_ref import Omeans
     from cerealbench.methods import K, make_shared_init
     from cerealbench.metrics import cluster_sizes, recompute_sse, silhouette_score

@@ -1,4 +1,4 @@
-Artifact audit: 70/70 checks passed, 0 failed
+Artifact audit: 84/84 checks passed, 0 failed
 [PASS] main: 500 rows (5 methods x 100 seeds)
 [PASS] main: 100 seeds per method
 [PASS] main: no non-finite SSE/silhouette
@@ -36,6 +36,19 @@ Artifact audit: 70/70 checks passed, 0 failed
 [PASS] GPU: reference o-means sources vendored with pinned hashes
 [PASS] GPU: preflight and GPU runner scripts present
 [PASS] GPU: setup guide and requirements present
+[PASS] GPU result artifact exists: results/gpu_omeans/omeans_gpu_runs.csv
+[PASS] GPU result artifact exists: results/gpu_emeans/emeans_gpu_runs.csv
+[PASS] GPU result artifact exists: results/gpu_logs/environment.txt
+[PASS] GPU result artifact exists: results/gpu_logs/gpu_check.log
+[PASS] GPU result artifact exists: results/gpu_logs/nvidia_smi.txt
+[PASS] GPU result artifact exists: results/gpu_summary.json
+[PASS] GPU result artifact exists: results/gpu_comparison.csv
+[PASS] GPU result artifact exists: notes/gpu_verification.md
+[PASS] GPU: all five o-means seeds returned six non-empty clusters
+[PASS] GPU: all five e-means seeds returned six non-empty clusters
+[PASS] GPU: o-means mean SSE matches reported 14.095
+[PASS] GPU: e-means mean SSE matches reported 13.101
+[PASS] GPU: environment recorded RTX 4060 Ti and torch 2.11.0+cu128
 [PASS] o-means validation record exists
 [PASS] o-means: schedules match reference for T=1,2,5,10,20
 [PASS] o-means: 13 of 15 no-revival throughput runs match e-means SSE
@@ -49,12 +62,13 @@ Artifact audit: 70/70 checks passed, 0 failed
 [PASS] artifact exists: paper\forloop.sty
 [PASS] artifact exists: paper\figures\fig_quality.pdf
 [PASS] artifact exists: paper\figures\fig_stability_schedule.pdf
-[PASS] artifact exists: paper\figures\fig_agreement.pdf
 [PASS] artifact exists: paper\figures\fig_ward_dendrogram.pdf
 [PASS] artifact exists: paper\figures\fig_linkage_dendrograms.pdf
-[PASS] PDF: at least 17 pages including hierarchical appendix figures
+[PASS] artifact exists: paper\tables\tab_gpu.tex
+[PASS] PDF: exactly 14 pages (hard maximum)
 [PASS] PDF: preprint notice present
-[PASS] PDF: GPU pending-status appendix present
+[PASS] PDF: GPU reference verification appendix present
+[PASS] PDF: no pending-GPU language remains
 [PASS] PDF: no unresolved references
 [PASS] PDF: no unresolved [??]
 [PASS] PDF: letter page size
@@ -64,8 +78,8 @@ Artifact audit: 70/70 checks passed, 0 failed
 [PASS] PDF: main body ends by page 8 (impact statement starts page 9)
 [PASS] PDF: References start on page 9
 [PASS] PDF: all fonts embedded
-[PASS] PDF: vector figures present (at least 5 figures)
+[PASS] PDF: three figure captions present
 [PASS] PDF: Ward dendrogram caption present
-[PASS] PDF: linkage comparison caption present
+[PASS] PDF: GPU table caption present
 [PASS] BibTeX: every cited key resolved
 [PASS] BibTeX: at least 15 references cited

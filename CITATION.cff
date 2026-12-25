@@ -7,7 +7,7 @@ authors:
     given-names: Ahmed Shmels
     email: ahmecse@qq.com
     affiliation: "School of Software Technology, Dalian University of Technology, Dalian, China"
-version: 2.0.0
+version: 2.1.0
 date-released: 2026-12-25
 url: "https://github.com/ahmecse/CerealBench"
 repository-code: "https://github.com/ahmecse/CerealBench"

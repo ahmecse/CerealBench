@@ -1,9 +1,11 @@
 # Optional GPU reference runs (o-means + e-means)
 
-> **Status: GPU verification pending — results will be updated soon.**
-> The unmodified GPU code and run scripts are included and syntax/preflight
-> checked, but the GPU run has not yet been completed on a CUDA machine.
-> Once it is run, the GPU measurements, versions, and notes will be added here.
+> **Status: GPU verification completed (2026-12-25).**
+> Official o-means (CUDA/Triton) and FAISS GPU e-means were run on five shared
+> seeds (0 to 4) on an NVIDIA GeForce RTX 4060 Ti, 8 GB, under WSL2 with
+> Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, and
+> faiss-cpu 1.16.1. All ten runs returned six non-empty clusters.
+> See `../notes/gpu_verification.md` and `../results/gpu_*`.
 
 The paper's *primary* CerealBench results were produced on CPU: FAISS
 `NumpyEmeans` for e-means and an audited NumPy port for o-means
@@ -13,25 +15,29 @@ an NVIDIA GPU and check them directly.
 
 ## What is here
 
-- `o_means_ref/` — the reference o-means GPU trainer from
+- `o_means_ref/`: the reference o-means GPU trainer from
   [`owlgebra-ai/faiss/contrib/o_means`](https://github.com/owlgebra-ai/faiss/tree/main/contrib/o_means),
   commit `9ecbf0c2a2f4ca7a771b552badc145584b09e1a6`, plus its original MIT
   `LICENSE` and README.  The `.py` files are byte-for-byte copies of that
   commit; only the directory name changes.  See `REFERENCE.md` for hashes.
-- `requirements-gpu.txt` — the CPU/utility packages needed alongside CUDA
+- `requirements-gpu.txt`: the CPU/utility packages needed alongside CUDA
   PyTorch and Triton.
-- `requirements-py310.txt` — a Python 3.10/3.11-compatible fallback pin set
+- `requirements-py310.txt`: a Python 3.10/3.11-compatible fallback pin set
   paired with `torch==2.6.0+cu124` (for servers that do not provide Python 3.12).
-- `setup_gpu_env.sh` — creates `~/.venvs/cerealbench-gpu`, chooses a compatible
+- `setup_gpu_env.sh`: creates `~/.venvs/cerealbench-gpu`, chooses a compatible
   PyTorch/Triton stack, and verifies CUDA.
-- `run_all_gpu.sh` — runs preflight, both GPU references (seeds 0–4), captures
+- `run_all_gpu.sh`: runs preflight, both GPU references (seeds 0–4), captures
   the environment, and packages the results.
-- `../scripts/run_gpu_omeans.py` — runs the official `Omeans` trainer on the
+- `../scripts/run_gpu_omeans.py`: runs the official `Omeans` trainer on the
   77×9 CerealBench matrix with the same shared initial centres as the paper.
-- `../scripts/run_gpu_emeans.py` — runs the official FAISS `Emeans` CUDA path
+- `../scripts/run_gpu_emeans.py`: runs the official FAISS `Emeans` CUDA path
   on the same data and initial centres.
-- `../scripts/gpu_check.py` — preflight for CUDA, PyTorch, Triton, GPU
+- `../scripts/gpu_check.py`: preflight for CUDA, PyTorch, Triton, GPU
   compute capability, and FAISS.
+- `../results/gpu_omeans/`, `../results/gpu_emeans/`, `../results/gpu_logs/` -
+  raw CSV rows, manifests, environment, and logs from the completed run.
+- `../notes/gpu_verification.md`: environment, results, same-seed CPU
+  comparison, schedule fields, and limits.
 
 ## Requirements
 
@@ -69,7 +75,7 @@ bash gpu/run_all_gpu.sh
 the cu128 index. On Python 3.10/3.11 (for example a server with only Python
 3.10) it installs `requirements-py310.txt` + `torch==2.6.0+cu124`; that stack
 is known to work with the RTX 4090 (Ada, compute capability 8.9). Do not use
-the Python 3.12 pins on Python 3.10 — `numpy==2.5.5`, `scipy==1.18.1`,
+the Python 3.12 pins on Python 3.10: `numpy==2.5.5`, `scipy==1.18.1`,
 `pandas==3.1.2`, and `scikit-learn==1.8.0` require newer Python versions.
 
 `run_all_gpu.sh` stops before running anything if `gpu_check.py` fails, saves
@@ -105,6 +111,15 @@ pip install "torch==2.6.0" --index-url https://download.pytorch.org/whl/cu124
 `gpu_check.py` must print `GPU stack is ready` before the run scripts will
 start.  If it reports a missing component, follow its message; on CPU-only
 machines it exits with code 2 and explains why.
+
+## FAISS 1.16.1 compatibility
+
+The pinned o-means reference imports `_SPLIT_EPSILON` from
+`faiss.contrib.e_means.base`. FAISS 1.16.1 no longer exports that constant.
+`scripts/run_gpu_omeans.py` restores the pinned value `1e-4` from
+`owlgebra-ai/faiss` commit `9ecbf0c` before importing `Omeans` and prints a
+compatibility note. The vendored reference source files are unchanged. This
+shim was used for the reported GPU run.
 
 > PyTorch CUDA index URLs change over time. Pick the current wheel index from
 > <https://pytorch.org/get-started/locally/> for your CUDA/driver version.
@@ -149,13 +164,27 @@ k=6` resolves:
 | revival | mass-based, τ=0.1 |
 | closing mean | last-pass mean (T≥2) |
 
-Because `nlist == nprobe == 6`, every coarse cell — and therefore every
-centroid — is scored.  o-means' two-level search is exact at this `k`; there
+Because `nlist == nprobe == 6`, every coarse cell, and therefore every
+centroid, is scored.  o-means' two-level search is exact at this `k`; there
 is no approximate-search speedup to measure on this benchmark.  The GPU
 scripts therefore verify the **reference implementation on the same data**,
 not the large-`k` throughput claim from the o-means report.  For a large-`k`
 GPU stress test, raise `k` in the scripts (and use a larger `n`); the paper's
 claims are limited to the pre-specified `k=6` setting.
+
+## Completed run (seeds 0 to 4)
+
+| method | mean SSE (SD) | mean silhouette (SD) | seed SSE range | six clusters |
+|---|---:|---:|---|---|
+| GPU o-means | 14.095 (0.609) | 0.263 (0.041) | 13.399 to 15.021 | 5/5 |
+| CPU port o-means, same seeds | 13.835 (1.556) | 0.269 (0.068) | 12.486 to 16.355 | 5/5 |
+| GPU e-means | 13.101 (0.506) | 0.297 (0.016) | 12.457 to 13.809 | 5/5 |
+| CPU port e-means, same seeds | 13.201 (0.819) | 0.277 (0.050) | 12.457 to 14.217 | 5/5 |
+
+Ward's SSE is 12.705 for every seed. The GPU o-means run beat Ward on 0/5
+seeds; GPU e-means beat Ward on 1/5. These are descriptive five-seed results,
+not an inferential comparison. The GPU environment and per-seed values are in
+`../notes/gpu_verification.md` and `../results/gpu_summary.json`.
 
 The official GPU o-means trainer uses its own Torch/Hopper kernels and seed
 streams, so GPU runs need not be bitwise identical to the CPU port; they

@@ -8,10 +8,6 @@ __pycache__/
 CerealBench/tools/
 CerealBench/_preview/
 
-# Local GPU runs (CPU results remain tracked)
-CerealBench/results/gpu_omeans/
-CerealBench/results/gpu_emeans/
-
 # LaTeX intermediates
 CerealBench/paper/*.aux
 CerealBench/paper/*.log

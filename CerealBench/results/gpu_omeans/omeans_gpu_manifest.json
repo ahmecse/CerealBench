@@ -1,0 +1,33 @@
+{
+  "args": {
+    "check_only": false,
+    "deterministic": false,
+    "nepochs": 5.0,
+    "out": null,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "data": "CerealBench primary: n=77, d=9, k=6, median imputation, Min-Max scaling",
+  "environment": {
+    "compute_capability": "8.9",
+    "cuda_available": true,
+    "faiss": "1.16.1",
+    "gpu": "NVIDIA GeForce RTX 4060 Ti",
+    "python": "3.12.3",
+    "torch": "2.11.0+cu128",
+    "torch_cuda": "12.8",
+    "total_memory_gb": 8.0,
+    "triton": "3.6.0"
+  },
+  "initialization": "shared random rows per seed via cerealbench.methods.make_shared_init",
+  "method": "omeans",
+  "reference": "official GPU implementation, unmodified (see gpu/README.md)",
+  "reference_commit": "9ecbf0c2a2f4ca7a771b552badc145584b09e1a6",
+  "rows": 5,
+  "trainer": "o_means_ref (unmodified)"
+}

@@ -1,0 +1,24 @@
+GPU preflight passed:
+  python: 3.12.3
+  torch: 2.11.0+cu128
+  torch_cuda: 12.8
+  cuda_available: True
+  gpu: NVIDIA GeForce RTX 4060 Ti
+  compute_capability: 8.9
+  total_memory_gb: 8.0
+  triton: 3.6.0
+  faiss: 1.16.1
+Running official FAISS Emeans on 77 x 9 data, k=6, T=5.0, seeds=[0, 1, 2, 3, 4]
+seed 0: SSE=13.2036, silhouette=0.2834, sizes=[11, 12, 3, 16, 22, 13], splits=11, backend=triton, time=5.254s
+seed 1: SSE=12.8149, silhouette=0.3087, sizes=[10, 15, 17, 22, 7, 6], splits=12, backend=triton, time=0.031s
+seed 2: SSE=13.8085, silhouette=0.2851, sizes=[11, 8, 15, 23, 14, 6], splits=7, backend=triton, time=0.031s
+seed 3: SSE=13.2222, silhouette=0.2880, sizes=[12, 12, 3, 22, 11, 17], splits=8, backend=triton, time=0.030s
+seed 4: SSE=12.4565, silhouette=0.3181, sizes=[18, 10, 6, 22, 3, 18], splits=10, backend=triton, time=0.031s
+
+Wrote /mnt/c/Users/Samiul/Desktop/CerealBench_GPU/CerealBench/results/gpu_emeans/emeans_gpu_runs.csv
+              method  seed  n  d  k  nepochs     sse  silhouette  n_nonempty  min_cluster_size  max_cluster_size  n_splits  elapsed_seconds  batch_size  alpha0  total_steps assignment_backend                        gpu        torch cuda triton
+emeans_gpu_reference     0 77  9  6   5.0000 13.2036      0.2834           6                 3                22        11           5.2538           1  0.0431          385             triton NVIDIA GeForce RTX 4060 Ti 2.11.0+cu128 12.8  3.6.0
+emeans_gpu_reference     1 77  9  6   5.0000 12.8149      0.3087           6                 6                22        12           0.0312           1  0.0431          385             triton NVIDIA GeForce RTX 4060 Ti 2.11.0+cu128 12.8  3.6.0
+emeans_gpu_reference     2 77  9  6   5.0000 13.8085      0.2851           6                 6                23         7           0.0308           1  0.0431          385             triton NVIDIA GeForce RTX 4060 Ti 2.11.0+cu128 12.8  3.6.0
+emeans_gpu_reference     3 77  9  6   5.0000 13.2222      0.2880           6                 3                22         8           0.0305           1  0.0431          385             triton NVIDIA GeForce RTX 4060 Ti 2.11.0+cu128 12.8  3.6.0
+emeans_gpu_reference     4 77  9  6   5.0000 12.4565      0.3181           6                 3                22        10           0.0313           1  0.0431          385             triton NVIDIA GeForce RTX 4060 Ti 2.11.0+cu128 12.8  3.6.0

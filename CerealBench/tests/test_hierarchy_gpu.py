@@ -96,6 +96,23 @@ class TestGPUReferenceAssets(unittest.TestCase):
         self.assertIn("GPU stack is not ready", proc.stderr)
         self.assertIn('"ready": false', proc.stdout)
 
+    def test_faiss_split_epsilon_compatibility_shim(self) -> None:
+        # FAISS 1.16.1 omits _SPLIT_EPSILON, imported by the pinned o-means
+        # reference. The wrapper must restore the pinned value before import.
+        import importlib.util
+
+        if importlib.util.find_spec("faiss") is None:
+            self.skipTest("faiss is not installed in this environment")
+        scripts = str(ROOT / "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        import faiss.contrib.e_means.base as emeans_base
+        import run_gpu_omeans
+
+        run_gpu_omeans._ensure_faiss_split_epsilon()
+        self.assertTrue(hasattr(emeans_base, "_SPLIT_EPSILON"))
+        self.assertEqual(emeans_base._SPLIT_EPSILON, 1e-4)
+
 
 if __name__ == "__main__":
     unittest.main()

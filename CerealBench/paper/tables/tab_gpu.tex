@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\caption{GPU reference verification on shared seeds 0 to 4. CPU rows use the audited CPU port on the same seeds. Ward is deterministic. All GPU runs returned six non-empty clusters. GPU host: NVIDIA GeForce RTX 4060 Ti (8 GB), WSL2, Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, faiss-cpu 1.16.1. Five seeds are descriptive, not an inferential test. Per-seed values are in \texttt{results/gpu\_comparison.csv}.}
+\label{tab:gpu}
+\small
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lccc}
+\toprule
+Run & Mean SSE (SD) & Mean sil. & SSE range \\
+\midrule
+GPU o-means & 14.095 (0.609) & 0.263 & 13.399--15.021 \\
+CPU port o-means & 13.835 (1.556) & 0.269 & 12.486--16.355 \\
+GPU e-means & 13.101 (0.506) & 0.297 & 12.457--13.809 \\
+CPU port e-means & 13.201 (0.819) & 0.277 & 12.457--14.217 \\
+Ward & 12.705 & 0.313 & 12.705--12.705 \\
+\bottomrule
+\end{tabular}
+\end{table}

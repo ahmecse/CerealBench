@@ -1029,8 +1029,7 @@ opened. The complete license is preserved in
         <text x="54" y="326" class="t-muted" font-size="10" font-weight="600">03 / Evidence &amp; release</text>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-3" x="40" y="430" width="1141" height="106" rx="10" class="c-lane" stroke-width="1"/>
-        <rect data-graph-role="structural-frame" data-composition-frame-kind="exception-lane" data-composition-frame-id="lane-3-exception" x="46" y="436" width="1129" height="94" rx="8" class="c-security-group" stroke-width="1"/>
-        <text x="54" y="452" class="t-security" font-size="10" font-weight="600">EX / GPU verification (pending)</text>
+        <text x="54" y="452" class="t-muted" font-size="10" font-weight="600">04 / GPU verification (completed)</text>
 
         <rect data-graph-role="structural-frame" data-composition-frame-kind="lane" data-composition-frame-id="lane-4" x="40" y="556" width="1141" height="106" rx="10" class="c-lane" stroke-width="1"/>
         <text x="54" y="578" class="t-muted" font-size="10" font-weight="600">05 / Release</text>
@@ -1051,10 +1050,10 @@ opened. The complete license is preserved in
 
         <!-- Edge paths -->
         <path data-edge-from="configs" data-edge-to="eval" data-edge-label="final labels" data-edge-key="0" data-edge-id="configs-eval" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="712.4,246;787.1999999999999,246;787.1999999999999,338" d="M 712.4 246 L 779.1999999999999 246 Q 787.1999999999999 246 787.1999999999999 254 L 787.1999999999999 338" class="a-emphasis" data-animate="edge" style="--step: 3;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
-        <path data-edge-from="configs" data-edge-to="gpu" data-edge-label="separate reference inputs" data-edge-key="1" data-edge-id="configs-gpu" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="629.4,280;629.4,498;695.1999999999999,498" d="M 629.4 280 L 629.4 490 Q 629.4 498 637.4 498 L 695.1999999999999 498" class="a-dashed" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="configs" data-edge-to="gpu" data-edge-label="same data + shared starts" data-edge-key="1" data-edge-id="configs-gpu" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="629.4,280;629.4,498;695.1999999999999,498" d="M 629.4 280 L 629.4 490 Q 629.4 498 637.4 498 L 695.1999999999999 498" class="a-dashed" data-animate="edge" style="--step: 8;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <path data-edge-from="eval" data-edge-to="stress" data-edge-label="repeat across settings" data-edge-key="2" data-edge-id="eval-stress" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="873.1999999999999,372;996.8,372" d="M 873.1999999999999 372 L 996.8 372" class="a-default" data-animate="edge" style="--step: 4;" stroke-width="1.4" marker-end="url(#arrowhead)"/>
-        <path data-edge-from="gpu" data-edge-to="pending" data-edge-label="await GPU run" data-edge-key="3" data-edge-id="gpu-pending" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="879.1999999999999,498;1000.8,498" d="M 879.1999999999999 498 L 1000.8 498" class="a-dashed" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
-        <path data-edge-from="pending" data-edge-to="release" data-edge-label="future revision" data-edge-key="4" data-edge-id="pending-release" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="1084.8,532;1084.8,590" d="M 1084.8 532 L 1084.8 590" class="a-dashed" data-animate="edge" style="--step: 11;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="gpu" data-edge-to="pending" data-edge-label="seeds 0–4 · logs" data-edge-key="3" data-edge-id="gpu-pending" data-composition-routing="workflow-v2-auto" data-edge-role="branch" data-composition-points="879.1999999999999,498;1000.8,498" d="M 879.1999999999999 498 L 1000.8 498" class="a-dashed" data-animate="edge" style="--step: 10;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
+        <path data-edge-from="pending" data-edge-to="release" data-edge-label="rows + environment" data-edge-key="4" data-edge-id="pending-release" data-composition-routing="workflow-v2-auto" data-edge-role="return" data-composition-points="1084.8,532;1084.8,590" d="M 1084.8 532 L 1084.8 590" class="a-dashed" data-animate="edge" style="--step: 11;" stroke-width="1.4" marker-end="url(#arrowhead-dashed)"/>
         <path data-edge-from="prep" data-edge-to="seeds" data-edge-label="scaled matrix" data-edge-key="5" data-edge-id="prep-seeds" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="342,120;422.4,120" d="M 342 120 L 422.4 120" class="a-emphasis" data-animate="edge" style="--step: 1;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="raw" data-edge-to="prep" data-edge-label="load" data-edge-key="6" data-edge-id="raw-prep" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="176,120;214,120" d="M 176 120 L 214 120" class="a-emphasis" data-animate="edge" style="--step: 0;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
         <path data-edge-from="seeds" data-edge-to="configs" data-edge-label="shared starts" data-edge-key="7" data-edge-id="seeds-configs" data-composition-routing="workflow-v2-auto" data-edge-role="" data-composition-points="502.4,154;502.4,246;532.4,246" d="M 502.4 154 L 502.4 238 Q 502.4 246 510.4 246 L 532.4 246" class="a-emphasis" data-animate="edge" style="--step: 2;" stroke-width="1.8" marker-end="url(#arrowhead-emphasis)"/>
@@ -1135,8 +1134,8 @@ opened. The complete license is preserved in
           <text x="1084.8" y="390.3" class="t-muted" font-size="8" text-anchor="middle">subsamples · linkage · missing</text>
         </g>
 
-        <g id="node-gpu" data-node-id="gpu" data-node-label="Official GPU checks" tabindex="0" role="button" aria-label="Focus Official GPU checks, o-means CUDA/Triton · FAISS e-means, GPU verification (pending) › Evaluate, stress-test, release" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="o-means CUDA/Triton · FAISS e-means" data-node-tag="separate bundle" data-node-context="GPU verification (pending) › Evaluate, stress-test, release">
-          <title>Official GPU checks · o-means CUDA/Triton · FAISS e-means · GPU verification (pending) › Evaluate, stress-test, release · separate bundle</title>
+        <g id="node-gpu" data-node-id="gpu" data-node-label="Official GPU checks" tabindex="0" role="button" aria-label="Focus Official GPU checks, o-means CUDA/Triton · FAISS e-means, GPU verification (completed) › Evaluate, stress-test, release" aria-pressed="false" data-node-kind="cloud" data-node-sublabel="o-means CUDA/Triton · FAISS e-means" data-node-tag="5 seeds · RTX 4060 Ti" data-node-context="GPU verification (completed) › Evaluate, stress-test, release">
+          <title>Official GPU checks · o-means CUDA/Triton · FAISS e-means · GPU verification (completed) › Evaluate, stress-test, release · 5 seeds · RTX 4060 Ti</title>
           <rect x="695.1999999999999" y="464" width="184" height="68" rx="8" class="c-mask"/>
           <rect x="695.1999999999999" y="464" width="184" height="68" rx="8" class="c-cloud" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-5;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="cloud" class="semantic-sigil s-cloud" transform="translate(701.1999999999999 470) scale(0.6875)">
@@ -1144,24 +1143,24 @@ opened. The complete license is preserved in
           </g>
           <text data-node-label="" x="787.1999999999999" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Official GPU checks</text>
           <text x="787.1999999999999" y="513.1" class="t-muted" font-size="8" text-anchor="middle">o-means CUDA/Triton · FAISS e-means</text>
-        <text x="787.1999999999999" y="525.9" class="t-cloud" font-size="7" text-anchor="middle">separate bundle</text>
+        <text x="787.1999999999999" y="525.9" class="t-cloud" font-size="7" text-anchor="middle">5 seeds · RTX 4060 Ti</text>
         </g>
 
-        <g id="node-pending" data-node-id="pending" data-node-label="GPU results pending" tabindex="0" role="button" aria-label="Focus GPU results pending, no GPU numbers claimed yet, GPU verification (pending) › Evaluate, stress-test, release" aria-pressed="false" data-node-kind="security" data-node-sublabel="no GPU numbers claimed yet" data-node-tag="next revision" data-node-context="GPU verification (pending) › Evaluate, stress-test, release">
-          <title>GPU results pending · no GPU numbers claimed yet · GPU verification (pending) › Evaluate, stress-test, release · next revision</title>
+        <g id="node-pending" data-node-id="pending" data-node-label="GPU results recorded" tabindex="0" role="button" aria-label="Focus GPU results recorded, 6 clusters · 5/5 seeds · logs, GPU verification (completed) › Evaluate, stress-test, release" aria-pressed="false" data-node-kind="database" data-node-sublabel="6 clusters · 5/5 seeds · logs" data-node-tag="compatibility note" data-node-context="GPU verification (completed) › Evaluate, stress-test, release">
+          <title>GPU results recorded · 6 clusters · 5/5 seeds · logs · GPU verification (completed) › Evaluate, stress-test, release · compatibility note</title>
           <rect x="1000.8" y="464" width="168" height="68" rx="8" class="c-mask"/>
-          <rect x="1000.8" y="464" width="168" height="68" rx="8" class="c-security" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
-          <g aria-hidden="true" data-semantic-sigil="security" class="semantic-sigil s-security" transform="translate(1006.8 470) scale(0.6875)">
-            <path d="M8 2.2 13 4v3.5c0 3.1-1.8 5.4-5 6.5-3.2-1.1-5-3.4-5-6.5V4Z"/>
-            <path d="m5.8 8 1.5 1.5 3-3"/>
+          <rect x="1000.8" y="464" width="168" height="68" rx="8" class="c-database" data-animate="node" style="--step: 12; --flow-node-name: archify-relay-node-7;" stroke-width="1.5"/>
+          <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1006.8 470) scale(0.6875)">
+            <ellipse cx="8" cy="4" rx="5" ry="2"/>
+            <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
-          <text data-node-label="" x="1084.8" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">GPU results pending</text>
-          <text x="1084.8" y="513.1" class="t-muted" font-size="8" text-anchor="middle">no GPU numbers claimed yet</text>
-        <text x="1084.8" y="525.9" class="t-security" font-size="7" text-anchor="middle">next revision</text>
+          <text data-node-label="" x="1084.8" y="498.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">GPU results recorded</text>
+          <text x="1084.8" y="513.1" class="t-muted" font-size="8" text-anchor="middle">6 clusters · 5/5 seeds · logs</text>
+        <text x="1084.8" y="525.9" class="t-database" font-size="7" text-anchor="middle">compatibility note</text>
         </g>
 
-        <g id="node-release" data-node-id="release" data-node-label="Artifact release" tabindex="0" role="button" aria-label="Focus Artifact release, CSV · figures · PDF · site, Release › Evaluate, stress-test, release" aria-pressed="false" data-node-kind="database" data-node-sublabel="CSV · figures · PDF · site" data-node-tag="CPU results complete" data-node-context="Release › Evaluate, stress-test, release">
-          <title>Artifact release · CSV · figures · PDF · site · Release › Evaluate, stress-test, release · CPU results complete</title>
+        <g id="node-release" data-node-id="release" data-node-label="Artifact release" tabindex="0" role="button" aria-label="Focus Artifact release, CPU + GPU · PDF · site, Release › Evaluate, stress-test, release" aria-pressed="false" data-node-kind="database" data-node-sublabel="CPU + GPU · PDF · site" data-node-tag="14-page paper" data-node-context="Release › Evaluate, stress-test, release">
+          <title>Artifact release · CPU + GPU · PDF · site · Release › Evaluate, stress-test, release · 14-page paper</title>
           <rect x="1006.8" y="590" width="156" height="68" rx="8" class="c-mask"/>
           <rect x="1006.8" y="590" width="156" height="68" rx="8" class="c-database" data-animate="node" style="--step: 6; --flow-node-name: archify-relay-node-8;" stroke-width="1.5"/>
           <g aria-hidden="true" data-semantic-sigil="database" class="semantic-sigil s-database" transform="translate(1012.8 596) scale(0.6875)">
@@ -1169,8 +1168,8 @@ opened. The complete license is preserved in
             <path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/>
           </g>
           <text data-node-label="" x="1084.8" y="624.2" class="t-primary" font-size="11" font-weight="600" text-anchor="middle">Artifact release</text>
-          <text x="1084.8" y="639.1" class="t-muted" font-size="8" text-anchor="middle">CSV · figures · PDF · site</text>
-        <text x="1084.8" y="651.9" class="t-database" font-size="7" text-anchor="middle">CPU results complete</text>
+          <text x="1084.8" y="639.1" class="t-muted" font-size="8" text-anchor="middle">CPU + GPU · PDF · site</text>
+        <text x="1084.8" y="651.9" class="t-database" font-size="7" text-anchor="middle">14-page paper</text>
         </g>
 
         <!-- Edge labels -->
@@ -1178,21 +1177,21 @@ opened. The complete license is preserved in
           <rect x="716" y="226" width="67.6" height="14" rx="3" class="c-mask"/>
           <text x="749.8" y="236" class="t-edge-emphasis" font-size="8" text-anchor="middle">final labels</text>
         </g>
-        <g data-edge-from="configs" data-edge-to="gpu" data-edge-label="separate reference inputs" data-edge-key="1" data-edge-id="configs-gpu">
+        <g data-edge-from="configs" data-edge-to="gpu" data-edge-label="same data + shared starts" data-edge-key="1" data-edge-id="configs-gpu">
           <rect x="564.4" y="379" width="130" height="14" rx="3" class="c-mask"/>
-          <text x="629.4" y="389" class="t-edge-dashed" font-size="8" text-anchor="middle">separate reference inputs</text>
+          <text x="629.4" y="389" class="t-edge-dashed" font-size="8" text-anchor="middle">same data + shared starts</text>
         </g>
         <g data-edge-from="eval" data-edge-to="stress" data-edge-label="repeat across settings" data-edge-key="2" data-edge-id="eval-stress">
           <rect x="877.2" y="352" width="115.6" height="14" rx="3" class="c-mask"/>
           <text x="935" y="362" class="t-muted" font-size="8" text-anchor="middle">repeat across settings</text>
         </g>
-        <g data-edge-from="gpu" data-edge-to="pending" data-edge-label="await GPU run" data-edge-key="3" data-edge-id="gpu-pending">
-          <rect x="903.8" y="478" width="72.4" height="14" rx="3" class="c-mask"/>
-          <text x="940" y="488" class="t-edge-dashed" font-size="8" text-anchor="middle">await GPU run</text>
+        <g data-edge-from="gpu" data-edge-to="pending" data-edge-label="seeds 0–4 · logs" data-edge-key="3" data-edge-id="gpu-pending">
+          <rect x="896.6" y="478" width="86.8" height="14" rx="3" class="c-mask"/>
+          <text x="940" y="488" class="t-edge-dashed" font-size="8" text-anchor="middle">seeds 0–4 · logs</text>
         </g>
-        <g data-edge-from="pending" data-edge-to="release" data-edge-label="future revision" data-edge-key="4" data-edge-id="pending-release">
-          <rect x="1043.8" y="551" width="82" height="14" rx="3" class="c-mask"/>
-          <text x="1084.8" y="561" class="t-edge-dashed" font-size="8" text-anchor="middle">future revision</text>
+        <g data-edge-from="pending" data-edge-to="release" data-edge-label="rows + environment" data-edge-key="4" data-edge-id="pending-release">
+          <rect x="1036.6" y="551" width="96.39999999999999" height="14" rx="3" class="c-mask"/>
+          <text x="1084.8" y="561" class="t-edge-dashed" font-size="8" text-anchor="middle">rows + environment</text>
         </g>
         <g data-edge-from="prep" data-edge-to="seeds" data-edge-label="scaled matrix" data-edge-key="5" data-edge-id="prep-seeds">
           <rect x="346" y="100" width="72.4" height="14" rx="3" class="c-mask"/>

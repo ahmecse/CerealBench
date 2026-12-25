@@ -29,3 +29,12 @@ e-means is not vendored here: the official implementation is installed with
 `scripts/run_gpu_emeans.py` calls its `Emeans` class on a CUDA tensor.  The
 e-means paper is at `https://arxiv.org/abs/2611.09501` and the current source
 at `https://github.com/facebookresearch/faiss/tree/main/contrib/e_means`.
+
+## Runtime compatibility
+
+`o_means.py` imports `_SPLIT_EPSILON` from `faiss.contrib.e_means.base`.
+FAISS 1.16.1 does not export that constant. `scripts/run_gpu_omeans.py`
+restores the pinned value `1e-4` (from the same `9ecbf0c` source) on the
+imported module before importing `Omeans`. The vendored files above remain
+byte-for-byte identical to upstream; the compatibility value is applied only
+at runtime. The completed GPU run used this shim.
