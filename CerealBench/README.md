@@ -6,7 +6,7 @@ A reproducible benchmark on 77 breakfast cereals and nine Min-Max-scaled nutriti
 
 ## Status
 
-- CPU benchmark: complete. 100 seeds per method, 100 subsamples, 23 original tests, 1 GPU compatibility test.
+- CPU benchmark: complete. 100 seeds per method, 100 subsamples, 24 tests (23 original plus 1 GPU compatibility test).
 - Official GPU reference check: complete. o-means CUDA/Triton and FAISS GPU e-means on seeds 0 to 4, NVIDIA GeForce RTX 4060 Ti (8 GB), WSL2, Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, faiss-cpu 1.16.1.
 - Paper: 14 pages, ICML 2026 preprint style. GPU results are in Appendix F.
 - Next optional work: large-k GPU stress test. At k = 6, nlist = nprobe = 6, so the o-means search is exact.
