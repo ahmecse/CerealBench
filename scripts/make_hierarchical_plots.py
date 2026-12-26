@@ -39,6 +39,7 @@ matplotlib.rcParams.update(
     }
 )
 from matplotlib.patches import Patch
+from matplotlib.lines import Line2D
 from scipy.cluster.hierarchy import cophenet, dendrogram, fcluster, linkage
 from scipy.spatial.distance import pdist
 from sklearn.metrics import adjusted_rand_score
@@ -100,54 +101,62 @@ def _plot_ward(names: np.ndarray, X: np.ndarray, Z: np.ndarray, threshold: float
     # Portrait orientation: root at the top, 77 leaf labels along the bottom
     # (rotated 90 degrees clockwise), distance on the vertical axis. This is the
     # clockwise-rotated vertical layout that fills a full page in the paper.
-    fig, ax = plt.subplots(figsize=(11.2, 12.8))
+    fig, ax = plt.subplots(figsize=(9.6, 12.2))
     dendrogram(
         Z,
         labels=names,
         orientation="top",
-        leaf_font_size=7.6,
+        leaf_font_size=8.6,
         leaf_rotation=90,
         link_color_func=link_color,
         above_threshold_color=GREY,
         ax=ax,
     )
     ax.axhline(threshold, color="black", linestyle="--", linewidth=1.0, zorder=1)
-    ax.text(
-        0.012,
-        0.975,
-        f"dashed line: cut at h = {threshold:.3f}\n$\\Rightarrow$ six clusters",
-        transform=ax.transAxes,
-        fontsize=8.8,
-        va="top",
-        ha="left",
-        bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "edgecolor": "#BBBBBB", "alpha": 0.95},
-        zorder=5,
-    )
-    ax.set_ylabel("Ward merge distance (increase in within-cluster SSE)", fontsize=9.8)
-    handles = [
+    ax.set_ylabel("Ward merge distance (increase in within-cluster SSE)", fontsize=10.0)
+    cluster_handles = [
         Patch(facecolor=COLORS[c], edgecolor="none", label=f"C{c}  (n={int(sizes[c])})")
         for c in range(6)
     ]
     fig.legend(
-        handles=handles,
+        handles=cluster_handles,
         title="Coloured branches: six clusters (Ward cut)",
         loc="lower center",
-        bbox_to_anchor=(0.5, 0.008),
+        bbox_to_anchor=(0.5, 0.010),
         ncol=6,
         frameon=False,
-        fontsize=8.6,
-        title_fontsize=8.8,
-        handlelength=1.0,
-        columnspacing=1.25,
-        handletextpad=0.4,
+        fontsize=8.8,
+        title_fontsize=9.0,
+        handlelength=1.1,
+        columnspacing=1.35,
+        handletextpad=0.42,
     )
-    ax.tick_params(axis="y", length=2)
-    ax.tick_params(axis="x", labelsize=7.6, length=2, pad=3)
-    for spine in ("top", "right"):
-        ax.spines[spine].set_visible(False)
-    ax.grid(axis="y", color="#E5E5E5", linewidth=0.5, zorder=0)
+    line_handles = [
+        Line2D([0], [0], color=GREY, lw=1.8, label="grey links: merges above the cut"),
+        Line2D([0], [0], color="black", lw=1.1, ls="--", label=f"dashed line: cut at h = {threshold:.3f} (six clusters)"),
+    ]
+    fig.legend(
+        handles=line_handles,
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.068),
+        ncol=2,
+        frameon=False,
+        fontsize=8.4,
+        handlelength=2.2,
+        columnspacing=1.6,
+        handletextpad=0.55,
+    )
+    # Journal-quality frame: boxed plot on all four sides, dark ticks/labels.
+    for spine in ("top", "left", "bottom", "right"):
+        ax.spines[spine].set_visible(True)
+        ax.spines[spine].set_linewidth(0.8)
+        ax.spines[spine].set_color("#222222")
+    ax.tick_params(axis="both", which="major", direction="out", length=3.0, width=0.75,
+                   colors="#222222", labelsize=9.0, pad=3.0)
+    ax.tick_params(axis="x", labelsize=8.6)
+    ax.grid(axis="y", color="#E7ECF0", linewidth=0.55, zorder=0)
     ax.set_axisbelow(True)
-    fig.subplots_adjust(left=0.085, right=0.99, top=0.985, bottom=0.30)
+    fig.subplots_adjust(left=0.105, right=0.985, top=0.985, bottom=0.315)
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / "fig_ward_dendrogram.pdf", bbox_inches="tight", pad_inches=0.04)
     fig.savefig(FIGURES / "fig_ward_dendrogram.png", bbox_inches="tight", pad_inches=0.04, dpi=300)
