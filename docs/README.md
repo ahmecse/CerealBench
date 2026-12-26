@@ -11,7 +11,7 @@ Static GitHub Pages site served from `docs/` on the `main` branch of the public 
 ## Current content
 
 - Paper: ICML 2027 format, 15 pages, no appendix; all tables and figures are in the numbered main body, followed by the Impact Statement, AI Disclosure Statement, and references. PDF: `assets/CerealBench.pdf`.
-- Full LaTeX source: `assets/CerealBench_ICML2027.zip` (main.tex, icml2027 styles, bibliography, four figures, 14 tables, compiled PDF).
+- Full LaTeX source: `assets/CerealBench_ICML2027.zip` (main.tex, icml2027 styles, bibliography, four figures, 11 tables, compiled PDF).
 - GPU package: `assets/CerealBench_GPU.zip` with the completed five-seed rows, logs, environment, and compatibility note. Host: NVIDIA GeForce RTX 4060 Ti (8 GB), WSL2.
 - BibTeX: `assets/CerealBench.bib`.
 

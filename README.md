@@ -36,7 +36,7 @@ All ten GPU runs returned six non-empty clusters. Five seeds are descriptive, no
 ## Paper
 
 - `CerealBench_ICML2027.zip`: full LaTeX project with the official ICML 2027 style (main.tex, icml2027.sty, icml2027.bst, bibliography, four figures, six tables, compiled PDF).
-- PDF: `docs/assets/CerealBench.pdf`. 15 pages, no appendix: all 14 tables and four figures are in the numbered main body, followed by the Impact Statement, AI Disclosure Statement, and references.
+- PDF: `docs/assets/CerealBench.pdf`. 15 pages, no appendix: all 11 tables and four figures are in the numbered main body, followed by the Impact Statement, AI Disclosure Statement, and references.
 - Title page: Ahmed Shmels Muhe, School of Software Technology, Dalian University of Technology, with the code repository and project page.
 - Title: CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark.
 
