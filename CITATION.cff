@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this benchmark, please cite the updated paper and the underlying methods/dataset."
-title: "CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark"
+title: "CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data"
 type: software
 authors:
   - family-names: Muhe

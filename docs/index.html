@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark</title>
+  <title>CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data</title>
   <meta name="description" content="CerealBench compares k-means, k-means++, e-means, o-means, and hierarchical clustering on 77 breakfast cereals with nine nutritional features at k = 6.">
-  <meta property="og:title" content="CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark">
+  <meta property="og:title" content="CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data">
   <meta property="og:description" content="A small-data clustering benchmark on 77 breakfast cereals at k = 6, with a five-seed GPU reference check and released code, checksums, and per-run results.">
   <meta property="og:type" content="article">
   <link rel="stylesheet" href="styles.css">
@@ -18,7 +18,7 @@
     <section class="hero" id="top" aria-labelledby="page-title">
       <div class="container">
         <p class="eyebrow">ICML 2027 Format Preprint</p>
-        <h1 class="hero-title" id="page-title"><span class="title-brand">CerealBench:</span> A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark</h1>
+        <h1 class="hero-title" id="page-title"><span class="title-brand">CerealBench:</span> An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data</h1>
         <p class="author">Ahmed Shmels Muhe</p>
         <p class="affiliation">School of Software Technology, Dalian University of Technology, Dalian, China</p>
         <p class="preprint-note">Acceptance is not claimed.</p>
@@ -79,7 +79,7 @@
     <section class="section" id="abstract" aria-labelledby="abstract-title">
       <div class="container">
         <h2 id="abstract-title">Abstract</h2>
-        <p class="abstract-text">Clustering methods such as e-means and o-means are mainly evaluated on large datasets, leaving their behaviour on small tables unclear. CerealBench compares random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features at k = 6, using 100 shared starting seeds and 100 subsamples. Ward linkage leads every single-run metric: lowest SSE (12.705), highest silhouette (0.313), highest subsample stability (ARI 0.761), and fastest CPU runtime (0.79 ms), and it reliably outperforms every randomised method (Holm-adjusted p &lt; 0.0001) and every other linkage. Among the randomised methods e-means has the best mean SSE (13.508), silhouette (0.286), and seed stability (ARI 0.710), though only random-start k-means is reliably worse after Holm correction; o-means beats Ward most often in one run (26/100) but is more variable (mean SSE 13.773). At k = 6 the o-means search is exact and its default batch size differs from e-means (B = 8 versus B = 1); a 2x2 comparison yields nearly equal SSE under the quality law (Holm p = 0.531) and a reliable e-means advantage under the throughput law (13.218 versus 13.773, Holm p &lt; 0.0001). A five-seed CPU-versus-GPU comparison on an NVIDIA RTX 4060 Ti gives mean SSE 13.835 (CPU) versus 14.095 (GPU) for o-means and 13.201 versus 13.101 for e-means, with six non-empty clusters in every run. Code, checksums, and all per-run results are released.</p>
+        <p class="abstract-text">Clustering algorithms such as e-means and o-means are mainly tested on large datasets, leaving their performance on small tables unclear. We systematically compare random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features (k = 6), evaluating cluster quality (SSE recomputed from final labels and silhouette score), stability across random seeds and data subsamples (ARI), partition agreement, and runtime over 100 shared starting seeds and 100 subsamples. Deterministic Ward linkage leads on every single-run metric: lowest SSE (12.705), highest silhouette (0.313), highest subsample stability (ARI 0.761), and fastest CPU runtime (0.79 ms), reliably outperforming all randomized methods (Holm-adjusted p &lt; 0.0001) and all other linkages. Among the randomized methods, e-means achieves the best average SSE (13.508), silhouette (0.286), and seed stability (ARI 0.710), though only random-start k-means is reliably worse after Holm correction; o-means beats Ward most often in a single run (26/100) but shows higher variance (mean SSE 13.773). At k = 6, o-means checks every cluster center directly, so its difference from e-means comes largely from their default batch sizes (B = 8 vs. B = 1): testing both combinations in a 2 × 2 comparison shows nearly equal results under the quality setting (Holm p = 0.531), while e-means reliably outperforms o-means under the throughput setting (13.218 vs. 13.773, Holm p &lt; 0.0001). In a five-seed CPU-versus-GPU comparison, o-means achieves a mean SSE of 13.835 on CPU versus 14.095 on GPU (silhouette 0.269 vs. 0.263), and e-means achieves 13.201 on CPU versus 13.101 on GPU (silhouette 0.277 vs. 0.297), with both still trailing Ward and every run returning six non-empty clusters; all code, checksums, and per-run results are publicly released at github.com/ahmecse/CerealBench and ahmecse.github.io/CerealBench/.</p>
       </div>
     </section>
 
@@ -177,7 +177,7 @@
           </div>
           <pre id="bibtex" tabindex="0"><code>@misc{muhe2026cerealbench,
   author = {Muhe, Ahmed Shmels},
-  title = {{CerealBench}: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark},
+  title = {{CerealBench}: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data},
   year = {2026},
   howpublished = {Preprint},
   note = {Project page: https://ahmecse.github.io/CerealBench/},
