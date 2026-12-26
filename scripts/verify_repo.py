@@ -1,7 +1,8 @@
-"""Repository audit for the CerealBench GitHub repository.
+"""Repository audit for the code-only CerealBench GitHub repository.
 
-Checks the industry-standard layout, README and website links, released archives,
-data integrity, and the pinned GPU reference.
+Checks the code, documentation and reproducibility layout, the project page,
+data integrity, and the pinned GPU reference. The repository intentionally ships
+no manuscript, report, LaTeX source, PDF, or bibliography archive.
 """
 
 from __future__ import annotations
@@ -26,31 +27,48 @@ def sha(p: Path) -> str:
 
 
 def main() -> int:
-    # README links and hygiene.
+    # README: code and reproduction only; no report or manuscript links.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for token in ("docs/assets/CerealBench.pdf", "artifacts/CerealBench_ICML2027.zip", "docs/assets/CerealBench_GPU.zip", "artifacts/CerealBench.bib"):
+    for token in ("docs/assets/CerealBench_GPU.zip", "data/cereal.csv", "scripts/run_all.py", "tests/", "pyproject.toml", "Project page"):
         check(f"README references {token}", token in readme)
-    check("README has no pending wording", "pending" not in readme.lower())
-    check("README has no em dash", "\u2014" not in readme)
+    for banned in ("CerealBench_ICML2027", "CerealBench.pdf", "CerealBench.bib", "artifacts/", "Paper PDF", "LaTeX", "BibTeX", "Preprint", "ICML", "manuscript", "paper", "\u2014", "pending"):
+        check(f"README contains no {banned!r}", banned.lower() not in readme.lower())
 
-    # Website.
+    # Project page: code, results, and red palette; no report assets or links.
     html_path = ROOT / "docs" / "index.html"
     html = html_path.read_text(encoding="utf-8") if html_path.exists() else ""
-    check("website exists", html_path.exists() and "CerealBench" in html)
-    check("website references paper, LaTeX ZIP, GPU package and BibTeX", all(x in html for x in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "assets/CerealBench_GPU.zip", "assets/CerealBench.bib")))
-    check("website has no pending wording or em dash", "pending" not in html.lower() and "\u2014" not in html)
-    check("website references both hierarchy figures", "fig_ward_dendrogram.png" in html and "fig_linkage_dendrograms.png" in html)
-    check("website assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench.pdf", "CerealBench_ICML2027.zip", "CerealBench_GPU.zip", "CerealBench.bib", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
+    title = "An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data"
+    check("project page exists with final title", html_path.exists() and title in html)
+    for token in ("https://github.com/ahmecse/CerealBench", "assets/CerealBench_GPU.zip", "blob/main/data/cereal.csv", "assets/fig_quality.png", "assets/fig_stability_schedule.png", "assets/fig_ward_dendrogram.png", "assets/fig_linkage_dendrograms.png"):
+        check(f"project page references {token}", token in html)
+    for banned in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "assets/CerealBench.bib", "Paper PDF", "LaTeX ZIP", "BibTeX", "ICML", "Preprint", "Acceptance is not claimed", "\u2014", "pending"):
+        check(f"project page contains no {banned!r}", banned.lower() not in html.lower())
+    check("project page has no script.js dependency", 'src="script.js"' not in html and not (ROOT / "docs" / "script.js").exists())
+    css = (ROOT / "docs" / "styles.css").read_text(encoding="utf-8") if (ROOT / "docs" / "styles.css").exists() else ""
+    check("project page uses the cardinal red palette", "#8C1D40" in css)
+    check("project page has no old navy accent", "#1b4f78" not in css.lower() and "#173f62" not in css.lower())
+    check("project page assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench_GPU.zip", "fig_quality.png", "fig_stability_schedule.png", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
+    for banned in ("CerealBench.pdf", "CerealBench_ICML2027.zip", "CerealBench.bib"):
+        check(f"report asset absent from docs/assets: {banned}", not (ROOT / "docs" / "assets" / banned).exists())
 
-    # Source, data, tests and project meta.
+    # Source, data, tests and project metadata.
     for rel in (
         "data/cereal.csv",
+        "data/README.md",
         "src/cerealbench/__init__.py",
+        "src/cerealbench/data.py",
+        "src/cerealbench/metrics.py",
+        "src/cerealbench/methods.py",
+        "src/cerealbench/omeans_cpu.py",
         "scripts/run_all.py",
         "scripts/verify_repo.py",
+        "scripts/verify_artifacts.py",
         "gpu/run_all_gpu.sh",
         "gpu/README.md",
         "tests/test_data_metrics.py",
+        "tests/test_methods.py",
+        "tests/test_omeans_cpu.py",
+        "tests/test_hierarchy_gpu.py",
         "requirements.txt",
         "pyproject.toml",
         "LICENSE",
@@ -66,18 +84,17 @@ def main() -> int:
         ".github/pull_request_template.md",
         ".github/ISSUE_TEMPLATE/bug_report.md",
         ".github/ISSUE_TEMPLATE/feature_request.md",
-        "artifacts/README.md",
-        "data/README.md",
+        "docs/README.md",
     ):
         check(f"required file exists: {rel}", (ROOT / rel).exists())
 
+    # Report material must not be shipped in the GitHub repository.
+    for rel in ("artifacts", "CerealBench", "CerealBench_ICML2027", "CerealBench_DUT_Report", "results", "figures", "notes", "vendor", "paper"):
+        check(f"report/stale path absent: {rel}", not (ROOT / rel).exists())
+
     data = ROOT / "data" / "cereal.csv"
     if data.exists():
-        check("data SHA-256 matches paper", sha(data) == "2f876afb0c1ab8949c0d2c9191ea7309fdcfdb333415fef7b987626c223fef7f")
-
-    # Layout: package at repo root, no old nested project or stale build outputs.
-    for rel in ("CerealBench", "results", "figures", "notes", "vendor", "paper"):
-        check(f"removed/absent from repository root: {rel}", not (ROOT / rel).exists())
+        check("data SHA-256 matches pinned checksum", sha(data) == "2f876afb0c1ab8949c0d2c9191ea7309fdcfdb333415fef7b987626c223fef7f")
 
     # GPU reference pinned.
     gpu_ref = ROOT / "gpu" / "o_means_ref"
@@ -89,22 +106,9 @@ def main() -> int:
     }
     check("GPU reference files present with pinned hashes", all((gpu_ref / n).exists() and sha(gpu_ref / n) == h for n, h in expected_gpu.items()))
 
-    # LaTeX artifact.
-    latex_zip = ROOT / "artifacts" / "CerealBench_ICML2027.zip"
-    check("LaTeX ZIP exists in artifacts/", latex_zip.exists())
-    if latex_zip.exists():
-        with zipfile.ZipFile(latex_zip) as z:
-            names = set(z.namelist())
-            needed = {"main.tex", "icml2027.sty", "icml2027.bst", "references.bib", "main.pdf", "figures/fig_ward_dendrogram.pdf", "figures/fig_linkage_dendrograms.pdf", "tables/tab_gpu.tex"}
-            check("LaTeX ZIP contains the full ICML 2027 project", needed <= names, str(sorted(needed - names)))
-            main_tex = z.read("main.tex").decode("utf-8", "ignore")
-            check("LaTeX main.tex uses icml2027 style and has no appendix", "icml2027" in main_tex and "\\appendix" not in main_tex)
-            check("LaTeX main.tex keeps the GPU table and both hierarchy figures in the main body", "tab_gpu" in main_tex and "fig_ward_dendrogram" in main_tex and "fig_linkage_dendrograms" in main_tex)
-            check("LaTeX ZIP integrity", z.testzip() is None)
-
-    # GPU package in website assets.
+    # GPU reference package in website assets.
     gpu_zip = ROOT / "docs" / "assets" / "CerealBench_GPU.zip"
-    check("GPU package exists", gpu_zip.exists())
+    check("GPU reference package exists", gpu_zip.exists())
     if gpu_zip.exists():
         with zipfile.ZipFile(gpu_zip) as z:
             names = set(z.namelist())

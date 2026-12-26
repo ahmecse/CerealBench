@@ -4,7 +4,7 @@ CerealBench is a research benchmark. It has no server, credentials, or network-f
 
 ## Supported versions
 
-The current `main` branch is supported. Older snapshots in `artifacts/` are archival.
+The current `main` branch is supported. Released GPU reference snapshots remain in `docs/assets/`.
 
 ## Reporting a vulnerability
 
