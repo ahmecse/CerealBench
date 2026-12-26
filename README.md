@@ -174,13 +174,10 @@ export CUDA_VISIBLE_DEVICES=0
 bash gpu/run_all_gpu.sh
 ```
 
-See [`gpu/README.md`](gpu/README.md), [`gpu/RUN_GPU_SERVER.md`](gpu/RUN_GPU_SERVER.md), and [`gpu/REFERENCE.md`](gpu/REFERENCE.md) for setup details, the Python 3.10/3.11 fallback, and pinned reference hashes. Because FAISS 1.16.1 no longer exports `_SPLIT_EPSILON` (imported by the pinned o-means reference), the wrapper restores `1e-4` before import while leaving the vendored reference files unmodified.
+See [`gpu/README.md`](gpu/README.md), [`gpu/RUN_GPU_SERVER.md`](gpu/RUN_GPU_SERVER.md), and [`gpu/REFERENCE.md`](gpu/REFERENCE.md) for setup details, the Python 3.10/3.11 fallback.
 
-## Data, License, and Citation
-
-- **Code license:** MIT (see [`LICENSE`](LICENSE)).
+## Data
 - **Dataset:** *80 Cereals* by Chris Crawford ([Kaggle](https://www.kaggle.com/datasets/crawford/80-cereals)), licensed under CC BY-SA 3.0, mirrored at [github.com/amalieshi/2022Q3_breakfast_cereal](https://github.com/amalieshi/2022Q3_breakfast_cereal) (see [`data/README.md`](data/README.md) for SHA-256 checksums and preprocessing notes).
-- **Citation:** See [`CITATION.cff`](CITATION.cff) or use GitHub's *Cite this repository* button in the sidebar.
 
 ## References
 
