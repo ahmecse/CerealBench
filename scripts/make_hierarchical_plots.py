@@ -97,95 +97,61 @@ def _plot_ward(names: np.ndarray, X: np.ndarray, Z: np.ndarray, threshold: float
     sizes = np.bincount(cluster, minlength=6)
     members = _leaf_sets(Z, n)
     link_color = _link_colors(Z, cluster, members)
-    # A tall portrait figure keeps all 77 names readable.
-    fig, ax = plt.subplots(figsize=(10.4, 11.4))
+    # Portrait orientation: root at the top, 77 leaf labels along the bottom
+    # (rotated 90 degrees clockwise), distance on the vertical axis. This is the
+    # clockwise-rotated vertical layout that fills a full page in the paper.
+    fig, ax = plt.subplots(figsize=(11.2, 12.8))
     dendrogram(
         Z,
         labels=names,
-        orientation="left",
-        leaf_font_size=8.2,
+        orientation="top",
+        leaf_font_size=7.6,
+        leaf_rotation=90,
         link_color_func=link_color,
         above_threshold_color=GREY,
         ax=ax,
     )
-    ax.axvline(threshold, color="black", linestyle="--", linewidth=1.0, zorder=1)
+    ax.axhline(threshold, color="black", linestyle="--", linewidth=1.0, zorder=1)
     ax.text(
-        threshold + 0.035,
-        76.0,
-        f"cut at h = {threshold:.3f}\n$\\Rightarrow$ six clusters",
-        fontsize=8.6,
+        0.012,
+        0.975,
+        f"dashed line: cut at h = {threshold:.3f}\n$\\Rightarrow$ six clusters",
+        transform=ax.transAxes,
+        fontsize=8.8,
         va="top",
         ha="left",
         bbox={"boxstyle": "round,pad=0.3", "facecolor": "white", "edgecolor": "#BBBBBB", "alpha": 0.95},
+        zorder=5,
     )
-    ax.set_xlabel("Ward merge distance (increase in within-cluster SSE)", fontsize=9.5)
-    ax.set_title(
-        "Ward dendrogram of 77 breakfast cereals\n"
-        "nine Min–Max-scaled nutritional features; Euclidean distance",
-        fontsize=12.5,
-        pad=12,
-    )
+    ax.set_ylabel("Ward merge distance (increase in within-cluster SSE)", fontsize=9.8)
     handles = [
         Patch(facecolor=COLORS[c], edgecolor="none", label=f"C{c}  (n={int(sizes[c])})")
         for c in range(6)
     ]
-    ax.legend(
+    fig.legend(
         handles=handles,
         title="Coloured branches: six clusters (Ward cut)",
-        loc="upper center",
-        bbox_to_anchor=(0.52, -0.068),
+        loc="lower center",
+        bbox_to_anchor=(0.5, 0.008),
         ncol=6,
         frameon=False,
-        fontsize=8.4,
-        title_fontsize=8.6,
+        fontsize=8.6,
+        title_fontsize=8.8,
         handlelength=1.0,
         columnspacing=1.25,
         handletextpad=0.4,
     )
     ax.tick_params(axis="y", length=2)
+    ax.tick_params(axis="x", labelsize=7.6, length=2, pad=3)
     for spine in ("top", "right"):
         ax.spines[spine].set_visible(False)
-    ax.grid(axis="x", color="#E5E5E5", linewidth=0.5, zorder=0)
+    ax.grid(axis="y", color="#E5E5E5", linewidth=0.5, zorder=0)
     ax.set_axisbelow(True)
-    fig.subplots_adjust(left=0.105, right=0.985, top=0.90, bottom=0.12)
+    fig.subplots_adjust(left=0.085, right=0.99, top=0.985, bottom=0.30)
     FIGURES.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIGURES / "fig_ward_dendrogram.pdf", bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(FIGURES / "fig_ward_dendrogram.png", bbox_inches="tight", pad_inches=0.04, dpi=240)
-    plt.close(fig)
-
-    # High-resolution copy for the repository README / slide decks.
-    fig, ax = plt.subplots(figsize=(11.0, 12.0))
-    dendrogram(
-        Z,
-        labels=names,
-        orientation="left",
-        leaf_font_size=8.8,
-        link_color_func=link_color,
-        above_threshold_color=GREY,
-        ax=ax,
-    )
-    ax.axvline(threshold, color="black", linestyle="--", linewidth=1.0)
-    ax.text(threshold + 0.04, 76.0, f"cut h = {threshold:.3f}: six clusters", fontsize=9.0, va="top")
-    ax.set_xlabel("Ward merge distance (increase in within-cluster SSE)", fontsize=10)
-    ax.set_title("Ward dendrogram — 77 breakfast cereals, 9 Min–Max-scaled features", fontsize=13.5, pad=12)
-    ax.legend(
-        handles=[Patch(facecolor=COLORS[c], edgecolor="none", label=f"C{c} (n={int(sizes[c])})") for c in range(6)],
-        title="Ward clusters (k=6)",
-        loc="upper center",
-        bbox_to_anchor=(0.52, -0.055),
-        ncol=6,
-        frameon=False,
-        fontsize=8.8,
-        title_fontsize=9.2,
-        handlelength=1.0,
-        columnspacing=1.3,
-    )
-    for spine in ("top", "right"):
-        ax.spines[spine].set_visible(False)
-    ax.grid(axis="x", color="#E5E5E5", linewidth=0.5)
-    ax.set_axisbelow(True)
-    fig.subplots_adjust(left=0.105, right=0.985, top=0.91, bottom=0.11)
-    fig.savefig(FIGURES / "ward_dendrogram_highres.png", bbox_inches="tight", pad_inches=0.04, dpi=220)
+    fig.savefig(FIGURES / "fig_ward_dendrogram.png", bbox_inches="tight", pad_inches=0.04, dpi=300)
+    fig.savefig(FIGURES / "ward_dendrogram_highres.png", bbox_inches="tight", pad_inches=0.04, dpi=300)
     plt.close(fig)
 
 
@@ -209,7 +175,7 @@ def _plot_linkages(X: np.ndarray, Zs: dict[str, np.ndarray], cuts: dict[str, flo
         sil = silhouette_score(X, cluster)
         sizes = np.bincount(cluster, minlength=6)
         ax.set_title(
-            f"{method.capitalize()} linkage — SSE {sse:.3f}, silhouette {sil:.3f}\n"
+            f"{method.capitalize()} linkage: SSE {sse:.3f}, silhouette {sil:.3f}\n"
             f"cut h = {cuts[method]:.3f}; sizes {'/'.join(map(str, sizes.tolist()))}",
             fontsize=9.2,
             pad=5,
@@ -219,15 +185,9 @@ def _plot_linkages(X: np.ndarray, Zs: dict[str, np.ndarray], cuts: dict[str, flo
         ax.tick_params(labelsize=7)
         ax.grid(axis="y", color="#E5E5E5", linewidth=0.45)
         ax.set_axisbelow(True)
-    fig.suptitle(
-        "Linkage changes the six-cluster hierarchy\n"
-        "same 77×9 Min–Max matrix; colours mark the six subtrees below each cut (grey links merge clusters)",
-        fontsize=11.2,
-        y=0.995,
-    )
-    fig.tight_layout(rect=(0, 0, 1, 0.92), h_pad=1.2, w_pad=1.2)
+    fig.tight_layout(h_pad=1.2, w_pad=1.2)
     fig.savefig(FIGURES / "fig_linkage_dendrograms.pdf", bbox_inches="tight", pad_inches=0.04)
-    fig.savefig(FIGURES / "fig_linkage_dendrograms.png", bbox_inches="tight", pad_inches=0.04, dpi=220)
+    fig.savefig(FIGURES / "fig_linkage_dendrograms.png", bbox_inches="tight", pad_inches=0.04, dpi=300)
     plt.close(fig)
 
 

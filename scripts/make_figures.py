@@ -64,7 +64,7 @@ def save_figure(fig: plt.Figure, stem: str) -> None:
     paper_dir = PAPER / "figures"
     paper_dir.mkdir(parents=True, exist_ok=True)
     fig.savefig(paper_dir / f"{stem}.pdf", bbox_inches="tight", pad_inches=0.02)
-    fig.savefig(FIGURES / f"{stem}.png", bbox_inches="tight", pad_inches=0.02, dpi=220)
+    fig.savefig(FIGURES / f"{stem}.png", bbox_inches="tight", pad_inches=0.02, dpi=300)
     plt.close(fig)
 
 

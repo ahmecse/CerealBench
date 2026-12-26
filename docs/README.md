@@ -4,8 +4,8 @@ Static GitHub Pages site served from `docs/` on the `main` branch of the public 
 
 ## Files
 
-- `index.html`: academic-style project page (title, authors, link buttons, teaser figure, abstract, results, Ward and linkage figures, GPU check, citation, downloads)
-- `styles.css`, `script.js`: Academic Project Page Template style (Nerfies-derived), self-contained; no external CDN required
+- `index.html`: academic-style project page with Figure 1 as the teaser, abstract, Table 3 (main results plus takeaway), Figure 2 (stability and schedule), Table 2 (compared configurations), Figures 3 and 4 (Ward and all four linkages), Table 11 (GPU verification plus compatibility note), Table 10 (simplified cluster profiles), BibTeX and footer
+- `styles.css`, `script.js`: Academic Project Page Template style (Nerfies-derived), self-contained; no external CDN required; print layout fits three A4 pages
 - `assets/`: paper PDF, full LaTeX project ZIP, GPU package, BibTeX, and the two figures used on the page
 
 ## Current content

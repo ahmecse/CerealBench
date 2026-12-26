@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data</title>
-  <meta name="description" content="CerealBench compares k-means, k-means++, e-means, o-means, and hierarchical clustering on 77 breakfast cereals with nine nutritional features at k = 6.">
+  <meta name="description" content="CerealBench compares k-means, k-means++, e-means, o-means, and hierarchical clustering on 77 breakfast cereals with nine nutritional features at k = 6, plus a five-seed official GPU reference check.">
   <meta property="og:title" content="CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering in Small Benchmark Data">
   <meta property="og:description" content="A small-data clustering benchmark on 77 breakfast cereals at k = 6, with a five-seed GPU reference check and released code, checksums, and per-run results.">
   <meta property="og:type" content="article">
@@ -47,31 +47,14 @@
       </div>
     </section>
 
-    <section class="teaser-section" aria-label="Ward linkage overview">
+    <!-- Figure 1: teaser -->
+    <section class="teaser-section" aria-label="Main result: quality across initializations">
       <div class="container">
-        <figure class="teaser-card">
-          <div class="teaser-figure">
-            <img src="assets/fig_ward_dendrogram.png" width="2757" height="2610" fetchpriority="high" alt="Ward dendrogram for 77 breakfast cereals at the six-cluster cut h = 1.886, with colored branches and cluster sizes 22, 19, 17, 11, 5, and 3.">
+        <figure class="wide-figure teaser-wide">
+          <div class="figure-frame">
+            <img src="assets/fig_quality.png" width="2036" height="734" fetchpriority="high" alt="Figure 1: (a) SSE distributions over 100 shared initializations for k-means random, k-means++, e-means, o-means CPU port, and Ward; (b) probability that at least one of N runs has SSE below Ward against N.">
           </div>
-          <div class="teaser-body">
-            <p class="overline">Ward linkage at k = 6</p>
-            <p class="teaser-title">Six clusters at h = 1.886</p>
-            <p class="teaser-copy">Cluster sizes across the 77 cereals:</p>
-            <ul class="cluster-list" aria-label="Cluster sizes: 22, 19, 17, 11, 5, and 3 cereals">
-              <li class="c0">22</li>
-              <li class="c1">19</li>
-              <li class="c2">17</li>
-              <li class="c3">11</li>
-              <li class="c4">5</li>
-              <li class="c5">3</li>
-            </ul>
-            <dl class="teaser-stats">
-              <div><dt>SSE</dt><dd>12.705</dd></div>
-              <div><dt>Silhouette</dt><dd>0.313</dd></div>
-              <div><dt>Subsample ARI</dt><dd>0.761</dd></div>
-              <div><dt>CPU median</dt><dd>0.79<span class="unit">ms</span></dd></div>
-            </dl>
-          </div>
+          <figcaption><span class="fig-tag">Figure 1</span> <strong>Quality across 100 shared initializations.</strong> (a) Within-cluster SSE recomputed from final labels; violins and boxes show the distribution, dots are individual runs, and white diamonds mark method means; Ward is deterministic and shown as a single black diamond. (b) Probability that at least one of N runs, sampled without replacement from our 100 runs, has SSE below Ward's 12.705; labels give the probability at N = 5. o-means&dagger; is the audited CPU port.</figcaption>
         </figure>
       </div>
     </section>
@@ -79,91 +62,140 @@
     <section class="section" id="abstract" aria-labelledby="abstract-title">
       <div class="container">
         <h2 id="abstract-title">Abstract</h2>
-        <p class="abstract-text">Clustering algorithms such as e-means and o-means are mainly tested on large datasets, leaving their performance on small tables unclear. We systematically compare random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features (k = 6), evaluating cluster quality (SSE recomputed from final labels and silhouette score), stability across random seeds and data subsamples (ARI), partition agreement, and runtime over 100 shared starting seeds and 100 subsamples. Deterministic Ward linkage leads on every single-run metric: lowest SSE (12.705), highest silhouette (0.313), highest subsample stability (ARI 0.761), and fastest CPU runtime (0.79 ms), reliably outperforming all randomized methods (Holm-adjusted p &lt; 0.0001) and all other linkages. Among the randomized methods, e-means achieves the best average SSE (13.508), silhouette (0.286), and seed stability (ARI 0.710), though only random-start k-means is reliably worse after Holm correction; o-means beats Ward most often in a single run (26/100) but shows higher variance (mean SSE 13.773). At k = 6, o-means checks every cluster center directly, so its difference from e-means comes largely from their default batch sizes (B = 8 vs. B = 1): testing both combinations in a 2 × 2 comparison shows nearly equal results under the quality setting (Holm p = 0.531), while e-means reliably outperforms o-means under the throughput setting (13.218 vs. 13.773, Holm p &lt; 0.0001). In a five-seed CPU-versus-GPU comparison, o-means achieves a mean SSE of 13.835 on CPU versus 14.095 on GPU (silhouette 0.269 vs. 0.263), and e-means achieves 13.201 on CPU versus 13.101 on GPU (silhouette 0.277 vs. 0.297), with both still trailing Ward and every run returning six non-empty clusters; all code, checksums, and per-run results are publicly released at github.com/ahmecse/CerealBench and ahmecse.github.io/CerealBench/.</p>
+        <p class="abstract-text">Clustering algorithms such as e-means and o-means are mainly tested on large datasets, leaving their performance on small tables unclear. We systematically compare random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features (k = 6), evaluating cluster quality (SSE recomputed from final labels and silhouette score), stability across random seeds and data subsamples (ARI), partition agreement, and runtime over 100 shared starting seeds and 100 subsamples. Deterministic Ward linkage leads on every single-run metric: lowest SSE (12.705), highest silhouette (0.313), highest subsample stability (ARI 0.761), and fastest CPU runtime (0.79 ms), reliably outperforming all randomized methods (Holm-adjusted p &lt; 0.0001) and all other linkages. Among the randomized methods, e-means achieves the best average SSE (13.508), silhouette (0.286), and seed stability (ARI 0.710), though only random-start k-means is reliably worse after Holm correction; o-means beats Ward most often in a single run (26/100) but shows higher variance (mean SSE 13.773). At k = 6, o-means checks every cluster center directly, so its difference from e-means comes largely from their default batch sizes (B = 8 vs. B = 1): testing both combinations in a 2 &times; 2 comparison shows nearly equal results under the quality setting (Holm p = 0.531), while e-means reliably outperforms o-means under the throughput setting (13.218 vs. 13.773, Holm p &lt; 0.0001). In a five-seed CPU-versus-GPU comparison, o-means achieves a mean SSE of 13.835 on CPU versus 14.095 on GPU (silhouette 0.269 vs. 0.263), and e-means achieves 13.201 on CPU versus 13.101 on GPU (silhouette 0.277 vs. 0.297), with both still trailing Ward and every run returning six non-empty clusters; all code, checksums, and per-run results are publicly released at github.com/ahmecse/CerealBench and ahmecse.github.io/CerealBench/.</p>
       </div>
     </section>
 
+    <!-- Table 3 -->
     <section class="section" id="results" aria-labelledby="results-title">
       <div class="container">
-        <h2 id="results-title">Results</h2>
-        <div class="table-wrap" role="region" aria-label="Clustering results table" tabindex="0">
+        <h2 id="results-title">Main Comparison</h2>
+        <div class="table-wrap" role="region" aria-label="Main quality results table" tabindex="0">
           <table class="results-table">
-            <caption>Mean over 100 shared starting seeds at k = 6. Lower SSE is better; Ward is deterministic, so no SD or seed ARI is reported.</caption>
+            <caption><strong>Table 3.</strong> Main quality results over 100 shared initializations. SSE is recomputed from final hard labels; lower is better. Silhouette is the mean Euclidean silhouette; higher is better. "Best" is the minimum SSE observed. Minimum cluster size is the median [range] over runs. "Runs beating Ward" counts runs with SSE below Ward's deterministic value. All 100 runs of every method returned six non-empty clusters. &dagger;CPU port of o-means.</caption>
             <thead>
               <tr>
                 <th scope="col">Method</th>
                 <th scope="col">SSE mean (SD)</th>
-                <th scope="col">Silhouette</th>
-                <th scope="col">Seed ARI</th>
-                <th scope="col">CPU median (ms)</th>
+                <th scope="col">SSE best</th>
+                <th scope="col">Silhouette mean (SD)</th>
+                <th scope="col">Min. cluster size</th>
+                <th scope="col">Runs beating Ward</th>
               </tr>
             </thead>
             <tbody>
-              <tr>
-                <th scope="row">k-means (random)</th>
-                <td>14.579 (1.297)</td>
-                <td>0.249</td>
-                <td>0.588</td>
-                <td>1.56</td>
-              </tr>
-              <tr>
-                <th scope="row">k-means++</th>
-                <td>13.819 (0.979)</td>
-                <td>0.278</td>
-                <td>0.648</td>
-                <td>2.64</td>
-              </tr>
-              <tr>
-                <th scope="row">e-means</th>
-                <td>13.508 (0.647)</td>
-                <td>0.286</td>
-                <td>0.710</td>
-                <td>53.63</td>
-              </tr>
-              <tr>
-                <th scope="row">o-means (CPU port)</th>
-                <td>13.773 (1.124)</td>
-                <td>0.267</td>
-                <td>0.657</td>
-                <td>13.35</td>
-              </tr>
-              <tr class="highlight-row">
-                <th scope="row">Ward</th>
-                <td><strong>12.705</strong></td>
-                <td><strong>0.313</strong></td>
-                <td><strong>deterministic</strong></td>
-                <td><strong>0.79</strong></td>
-              </tr>
+              <tr><th scope="row">k-means (random)</th><td>14.579 (1.297)</td><td>12.474</td><td>0.249 (0.048)</td><td>5 [1, 11]</td><td>5/100</td></tr>
+              <tr><th scope="row">k-means++</th><td>13.819 (0.979)</td><td>12.457</td><td>0.278 (0.033)</td><td>3 [1, 10]</td><td>20/100</td></tr>
+              <tr><th scope="row">e-means</th><td>13.508 (0.647)</td><td>12.457</td><td>0.286 (0.028)</td><td>5 [3, 11]</td><td>11/100</td></tr>
+              <tr><th scope="row">o-means&dagger; (CPU port)</th><td>13.773 (1.124)</td><td>12.457</td><td>0.267 (0.052)</td><td>4 [2, 11]</td><td>26/100</td></tr>
+              <tr class="highlight-row"><th scope="row">Ward</th><td><strong>12.705 (0.000)</strong></td><td><strong>12.705</strong></td><td><strong>0.313 (0.000)</strong></td><td><strong>3 [3, 3]</strong></td><td>-</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="takeaway"><strong>Takeaway.</strong> Ward has the lowest mean SSE and highest mean silhouette; e-means is the best randomized method on mean SSE and seed stability, but only random-start k-means is reliably worse than the other randomized methods after Holm correction.</p>
+      </div>
+    </section>
+
+    <!-- Figure 2 -->
+    <section class="section" id="stability" aria-labelledby="stability-title">
+      <div class="container">
+        <h2 id="stability-title">Stability and Schedule</h2>
+        <figure class="wide-figure">
+          <div class="figure-frame">
+            <img src="assets/fig_stability_schedule.png" width="2030" height="734" loading="lazy" alt="Figure 2: (a) stability and fidelity with bootstrap intervals for seed stability, subsample stability, and full-data agreement; (b) two-by-two batch-law ablation mean SSE for e-means and the o-means CPU port under quality and throughput laws.">
+          </div>
+          <figcaption><span class="fig-tag">Figure 2</span> <strong>(a) Stability and fidelity</strong> with 95% bootstrap intervals. Seed stability uses all 100 full-data runs; subsample stability uses 100 fits on random 62-cereal subsets scored on shared in-bag rows; full-data agreement compares subset fits with the full-data seed-0 partition. Ward has no seed stability because it is deterministic. <strong>(b) Two-by-two batch-law ablation</strong> over 100 shared initializations: points are mean SSE with 95% bootstrap intervals; both implementations receive the same initial centres, and at k = 6 the o-means&dagger; port uses exact dense assignment.</figcaption>
+        </figure>
+        <p class="takeaway"><strong>Takeaway.</strong> e-means has the highest seed stability among the randomized methods (0.710), while o-means&dagger; has the highest full-data agreement on the low-SSE tail; at k = 6 the e-means versus o-means gap is largely a default batch-size effect.</p>
+      </div>
+    </section>
+
+    <!-- Table 2 -->
+    <section class="section" id="configurations" aria-labelledby="configurations-title">
+      <div class="container">
+        <h2 id="configurations-title">Compared Configurations</h2>
+        <div class="table-wrap" role="region" aria-label="Compared configurations table" tabindex="0">
+          <table class="results-table config-table">
+            <caption><strong>Table 2.</strong> Compared configurations. All methods receive the same 77&times;9 Min-Max-scaled matrix and k = 6. Shared random initialization draws the same six rows for each seed. The recipes shown are those resolved at n = 77, d = 9, k = 6. &dagger;CPU port of o-means.</caption>
+            <thead>
+              <tr><th scope="col">Method</th><th scope="col">Initialization</th><th scope="col">Implementation and resolved recipe</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">k-means (random)</th><td class="left">shared random rows</td><td class="left">scikit-learn 1.8.0 (Lloyd); n<sub>init</sub> = 1, maxiter = 300, tol = 10<sup>-4</sup></td></tr>
+              <tr><th scope="row">k-means++</th><td class="left">k-means++ seeding</td><td class="left">scikit-learn 1.8.0 (Lloyd); n<sub>init</sub> = 1, maxiter = 300, tol = 10<sup>-4</sup></td></tr>
+              <tr><th scope="row">e-means</th><td class="left">shared random rows</td><td class="left">FAISS 1.16.1 NumpyEmeans; auto &rarr; quality: B = 1, &alpha;<sub>0</sub> = 0.0431, 5 epochs (385 updates); cost-based revival</td></tr>
+              <tr><th scope="row">o-means&dagger;</th><td class="left">shared random rows</td><td class="left">CPU port of o-means (commit 9ecbf0c); auto &rarr; throughput: B = 8, &alpha;<sub>0</sub> = 0.2802, 5 epochs (50 updates); nlist = nprobe = 6; mass revival &tau; = 0.1</td></tr>
+              <tr><th scope="row">Ward</th><td class="left">deterministic</td><td class="left">scikit-learn 1.8.0; Euclidean agglomerative, k = 6</td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </section>
 
-    <section class="section" id="linkages" aria-labelledby="linkages-title">
+    <!-- Figures 3 and 4 -->
+    <section class="section" id="hierarchy" aria-labelledby="hierarchy-title">
       <div class="container">
-        <h2 id="linkages-title">Linkage Structure</h2>
-        <div class="figures-grid">
+        <h2 id="hierarchy-title">Hierarchy: Ward and All Four Linkages</h2>
+        <div class="figures-grid hierarchy-pair">
           <figure class="paper-figure">
             <div class="figure-frame">
-              <img src="assets/fig_ward_dendrogram.png" width="2757" height="2610" alt="Ward dendrogram for 77 breakfast cereals with a dashed six-cluster cut at h = 1.886 and colored cluster branches.">
+              <img src="assets/fig_ward_dendrogram.png" width="3212" height="3757" loading="lazy" alt="Figure 3: vertically oriented Ward dendrogram for 77 breakfast cereals at the six-cluster cut h = 1.886, with colored branches and cluster sizes 22, 19, 17, 11, 5, and 3.">
             </div>
-            <figcaption><strong>Ward cut.</strong> At h = 1.886, the six cluster sizes are 22/19/17/11/5/3, and the assignments match scikit-learn exactly (ARI 1.000).</figcaption>
+            <figcaption><span class="fig-tag">Figure 3</span> <strong>Ward dendrogram.</strong> For the 77 cereals and nine Min-Max-scaled features (Euclidean distance), coloured branches lie inside one of six clusters cut at h = 1.886; grey links merge clusters above the cut. Sizes 22, 19, 17, 11, 5, 3. Assignments match scikit-learn exactly (ARI 1.000).</figcaption>
           </figure>
           <figure class="paper-figure">
             <div class="figure-frame">
-              <img src="assets/fig_linkage_dendrograms.png" width="2282" height="1462" alt="Four dendrograms comparing Ward, average, complete, and single linkage at their six-cluster cuts, with SSE, silhouette, and cluster sizes for each rule.">
+              <img src="assets/fig_linkage_dendrograms.png" width="3112" height="1994" loading="lazy" alt="Figure 4: four dendrograms comparing Ward, average, complete, and single linkage at their six-cluster cuts, with SSE, silhouette, and cluster sizes for each rule.">
             </div>
-            <figcaption><strong>All four linkage rules.</strong> Ward's balanced branches contrast with the long chains and singleton leaves of average, complete, and single linkage.</figcaption>
+            <figcaption><span class="fig-tag">Figure 4</span> <strong>All four linkage rules.</strong> Each panel shows the dendrogram, the data-derived six-cluster cut (dashed line), SSE, silhouette, and cluster sizes. Ward's balanced branches contrast with the long chains and singleton leaves of average, complete, and single linkage.</figcaption>
           </figure>
         </div>
       </div>
     </section>
 
+    <!-- Table 11 GPU -->
     <section class="section" id="gpu" aria-labelledby="gpu-title">
       <div class="container">
         <h2 id="gpu-title">GPU Reference Check</h2>
-        <p class="gpu-text">GPU reference checks ran on an NVIDIA GeForce RTX 4060 Ti (8 GB) under WSL2 with Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, and faiss-cpu 1.16.1. Over seeds 0-4, all ten runs returned six non-empty clusters. GPU o-means reached mean SSE 14.095 and silhouette 0.263; GPU e-means reached 13.101 and 0.297. These five-seed results are descriptive. For compatibility with faiss-cpu 1.16.1, the wrapper restores <code>_SPLIT_EPSILON</code> to its pinned value of 1e-4 before import.</p>
+        <div class="table-wrap" role="region" aria-label="GPU reference verification table" tabindex="0">
+          <table class="results-table gpu-table">
+            <caption><strong>Table 11.</strong> GPU reference verification on shared seeds 0 to 4. CPU rows use the audited CPU port on the same seeds. Ward is deterministic. All GPU runs returned six non-empty clusters. Five seeds are descriptive, not an inferential test. Per-seed values are in <code>results/gpu_comparison.csv</code>.</caption>
+            <thead>
+              <tr><th scope="col">Run</th><th scope="col">Mean SSE (SD)</th><th scope="col">Mean silhouette</th><th scope="col">SSE range</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">GPU o-means</th><td>14.095 (0.609)</td><td>0.263</td><td>13.399 to 15.021</td></tr>
+              <tr><th scope="row">CPU port o-means, same seeds</th><td>13.835 (1.556)</td><td>0.269</td><td>12.486 to 16.355</td></tr>
+              <tr><th scope="row">GPU e-means</th><td>13.101 (0.506)</td><td>0.297</td><td>12.457 to 13.809</td></tr>
+              <tr><th scope="row">CPU port e-means, same seeds</th><td>13.201 (0.819)</td><td>0.277</td><td>12.457 to 14.217</td></tr>
+              <tr class="highlight-row"><th scope="row">Ward</th><td><strong>12.705</strong></td><td><strong>0.313</strong></td><td><strong>12.705</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="gpu-text"><strong>Environment and compatibility.</strong> The GPU host was an NVIDIA GeForce RTX 4060 Ti (8 GB) under WSL2 with Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, and faiss-cpu 1.16.1. At k = 6 the o-means search is exact, so this checks implementation consistency, not the large-k speed claim. FAISS 1.16.1 no longer exports <code>_SPLIT_EPSILON</code>, which the pinned o-means reference imports; the wrapper restores the pinned value 1e-4 before import, and the vendored reference files are unchanged.</p>
+      </div>
+    </section>
+
+    <!-- Table 10 simplified profiles -->
+    <section class="section" id="profiles" aria-labelledby="profiles-title">
+      <div class="container">
+        <h2 id="profiles-title">What the Ward Clusters Contain</h2>
+        <div class="table-wrap" role="region" aria-label="Simplified Ward cluster profiles table" tabindex="0">
+          <table class="results-table profile-table">
+            <caption><strong>Table 10 (simplified).</strong> Cluster composition for the primary Ward partition, ordered by decreasing size. Values are raw-label cluster means per serving; fibre and sugars in grams. Examples are representative cereals from each cluster.</caption>
+            <thead>
+              <tr><th scope="col">Cluster</th><th scope="col">Profile</th><th scope="col">n</th><th scope="col">Fibre (g)</th><th scope="col">Sugars (g)</th><th scope="col">Example cereals</th></tr>
+            </thead>
+            <tbody>
+              <tr><th scope="row">C0</th><td class="left">sweet low-fibre</td><td>22</td><td>0.6</td><td>11.3</td><td class="left">Froot Loops; Cocoa Puffs; Lucky Charms</td></tr>
+              <tr><th scope="row">C1</th><td class="left">bran / raisin / oat</td><td>19</td><td>3.2</td><td>9.1</td><td class="left">Raisin Bran; Basic 4; Mueslix Crispy Blend</td></tr>
+              <tr><th scope="row">C2</th><td class="left">whole-grain flakes</td><td>17</td><td>1.7</td><td>3.3</td><td class="left">Corn Flakes; Cheerios; Special K</td></tr>
+              <tr><th scope="row">C3</th><td class="left">low-sodium cooked / wheat</td><td>11</td><td>2.1</td><td>2.5</td><td class="left">Puffed Rice; Shredded Wheat; Maypo</td></tr>
+              <tr><th scope="row">C4</th><td class="left">vitamin-fortified</td><td>5</td><td>1.4</td><td>4.8</td><td class="left">Product 19; Total Whole Grain; Total Corn Flakes</td></tr>
+              <tr><th scope="row">C5</th><td class="left">high-fibre bran</td><td>3</td><td>11.0</td><td>3.7</td><td class="left">All-Bran; 100% Bran; All-Bran with Extra Fiber</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
