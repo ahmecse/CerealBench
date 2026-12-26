@@ -1,10 +1,10 @@
 # CerealBench
 
-A small-data benchmark of k-means, e-means, o-means, and Ward clustering.
+A comparison of k-means, e-means, o-means, and hierarchical clustering on a small-data benchmark.
 
 [Project page](https://ahmecse.github.io/CerealBench/) · [GitHub](https://github.com/ahmecse/CerealBench) · [Paper PDF](docs/assets/CerealBench.pdf) · [Full LaTeX ZIP](CerealBench_ICML2027.zip) · [GPU package](docs/assets/CerealBench_GPU.zip) · [BibTeX](CerealBench.bib)
 
-CerealBench compares k-means with random initialization, k-means++, e-means, o-means, and Ward linkage on 77 breakfast cereals with nine Min-Max-scaled nutritional features at k = 6, over 100 shared initializations, with SSE recomputed from final labels. A five-seed run of the official GPU implementations on an NVIDIA GeForce RTX 4060 Ti is reported in Table 6 of the paper.
+CerealBench compares random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features at k = 6, over 100 shared initializations, with SSE recomputed from final labels. A five-seed run of the official GPU implementations on an NVIDIA GeForce RTX 4060 Ti is reported in the paper.
 
 ## Main results
 
@@ -36,8 +36,9 @@ All ten GPU runs returned six non-empty clusters. Five seeds are descriptive, no
 ## Paper
 
 - `CerealBench_ICML2027.zip`: full LaTeX project with the official ICML 2027 style (main.tex, icml2027.sty, icml2027.bst, bibliography, four figures, six tables, compiled PDF).
-- PDF: `docs/assets/CerealBench.pdf`. 11 pages: 9-page main body with all results integrated, then Impact Statement, AI Disclosure Statement, and references. No appendix.
+- PDF: `docs/assets/CerealBench.pdf`. 15 pages, no appendix: all 14 tables and four figures are in the numbered main body, followed by the Impact Statement, AI Disclosure Statement, and references.
 - Title page: Ahmed Shmels Muhe, School of Software Technology, Dalian University of Technology, with the code repository and project page.
+- Title: CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark.
 
 ## Repository
 

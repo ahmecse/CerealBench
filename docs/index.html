@@ -1,190 +1,196 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CerealBench: A Small-Data Clustering Benchmark on 80 Cereals</title>
-  <meta name="description" content="CerealBench compares k-means, k-means++, e-means, o-means, and Ward clustering on 77 cereals with nine nutritional features at k = 6, over 100 shared initializations, plus a five-seed official GPU reference check.">
-  <meta property="og:title" content="CerealBench: A Small-Data Clustering Benchmark on 80 Cereals">
-  <meta property="og:description" content="A comparison of k-means, e-means, o-means, and Ward clustering on a small tabular benchmark, with a five-seed official GPU reference check.">
+  <title>CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark</title>
+  <meta name="description" content="CerealBench compares k-means, k-means++, e-means, o-means, and hierarchical clustering on 77 breakfast cereals with nine nutritional features at k = 6.">
+  <meta property="og:title" content="CerealBench: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark">
+  <meta property="og:description" content="A small-data clustering benchmark on 77 breakfast cereals at k = 6, with a five-seed GPU reference check and released code, checksums, and per-run results.">
+  <meta property="og:type" content="article">
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ctext y='13' font-size='13'%3E%F0%9F%A5%A3%3C/text%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231b2836'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EC%3C/text%3E%3C/svg%3E">
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a class="brand" href="#top"><span class="brand-mark" aria-hidden="true">🥣</span> CerealBench</a>
-      <nav class="site-nav" aria-label="Main">
-        <a href="https://github.com/ahmecse/CerealBench">GitHub</a>
-        <a href="assets/CerealBench.pdf">Paper</a>
-        <a href="assets/CerealBench_ICML2027.zip">LaTeX</a>
-        <button id="theme-toggle" class="theme-toggle" aria-pressed="false">◐</button>
-      </nav>
-    </div>
-  </header>
-
-  <main id="main">
-    <section class="hero" id="top">
-      <p class="eyebrow"><span class="dot" aria-hidden="true"></span> ICML 2027 format · preprint</p>
-      <h1 class="hero-title">CerealBench</h1>
-      <p class="hero-subtitle">A comparison of k-means, e-means, o-means, and Ward clustering on a small tabular benchmark</p>
-      <p class="hero-lead">77 breakfast cereals, nine Min&ndash;Max-scaled nutritional features, k = 6. Five methods, 100 shared initializations, SSE recomputed from final labels, plus a five-seed run of the official GPU implementations.</p>
-      <p class="byline">Ahmed Shmels Muhe <span>· School of Software Technology, Dalian University of Technology</span></p>
-      <div class="hero-actions">
-        <a class="btn btn-primary" href="assets/CerealBench.pdf">Paper PDF</a>
-        <a class="btn" href="assets/CerealBench_ICML2027.zip">LaTeX ZIP</a>
-        <a class="btn" href="https://github.com/ahmecse/CerealBench">GitHub</a>
-      </div>
-      <p class="hero-status">
-        <span class="status-pill status-done">CPU benchmark: 100 seeds</span>
-        <span class="status-pill status-done">GPU reference check: RTX 4060 Ti</span>
-        <span class="status-pill status-done">Paper: 11 pages</span>
-      </p>
-    </section>
-
-    <section class="paper-section">
-      <div class="section-heading">
-        <p class="section-kicker">Reported results</p>
-        <h2>Ward has the lowest mean SSE; e-means leads the stochastic methods</h2>
-      </div>
-      <div class="table-wrap">
-        <table class="results-table">
-          <caption>100 shared initializations. SSE is recomputed from final labels; lower is better. o-means&dagger; is the audited CPU port of the official CUDA/Triton trainer; its default schedule resolves B = 8 and 50 updates, while e-means resolves B = 1 and 385 updates.</caption>
-          <thead>
-            <tr><th scope="col">Method</th><th scope="col">SSE mean (SD)</th><th scope="col">Silhouette mean</th><th scope="col">Seed stability (ARI)</th><th scope="col">CPU median (ms)</th></tr>
-          </thead>
-          <tbody>
-            <tr><th scope="row">k-means (random)</th><td>14.579 (1.297)</td><td>0.249</td><td>0.588</td><td>1.56</td></tr>
-            <tr><th scope="row">k-means++</th><td>13.819 (0.979)</td><td>0.278</td><td>0.648</td><td>2.64</td></tr>
-            <tr><th scope="row">e-means</th><td>13.508 (0.647)</td><td>0.286</td><td>0.710</td><td>53.63</td></tr>
-            <tr><th scope="row">o-means&dagger; (CPU port)</th><td>13.773 (1.124)</td><td>0.267</td><td>0.657</td><td>13.35</td></tr>
-            <tr class="winner-row-table"><th scope="row">Ward</th><td><strong>12.705</strong></td><td><strong>0.313</strong></td><td>deterministic</td><td><strong>0.79</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small-note">After Holm correction, e-means is not reliably better than o-means&dagger; or k-means++ on SSE (Holm p = 0.179 and 0.0646); random k-means is reliably worse, and every stochastic method is reliably worse than Ward (p &lt; 0.0001). o-means&dagger; beats Ward's SSE in 26/100 runs; e-means has the highest seed stability (0.710); Ward's subsample stability is 0.761.</p>
-    </section>
-
-    <section class="paper-section">
-      <div class="section-heading">
-        <p class="section-kicker">Hierarchy</p>
-        <h2>Ward's balanced branches contrast with the chains and singletons of the other linkages</h2>
-      </div>
-      <div class="hierarchy-grid">
-        <figure class="figure-card compact">
-          <img src="assets/fig_ward_dendrogram.png" alt="Ward dendrogram of 77 breakfast cereals with the six-cluster cut at h = 1.886" width="1400" height="1536" loading="lazy">
-          <figcaption><strong>Ward dendrogram.</strong> Cut at h = 1.886 gives sizes 22, 19, 17, 11, 5, 3, SSE 12.705, silhouette 0.313; assignments match scikit-learn exactly (ARI = 1.000).</figcaption>
-        </figure>
-        <figure class="figure-card">
-          <img src="assets/fig_linkage_dendrograms.png" alt="Linkage comparison: Ward, average, complete, and single linkage dendrograms with cluster cuts" width="1700" height="1105" loading="lazy">
-          <figcaption><strong>All four linkage rules.</strong> Each panel shows the dendrogram, the data-derived six-cluster cut, SSE, silhouette, and cluster sizes. Average, complete, and single linkage all produce singleton clusters; Ward does not.</figcaption>
-        </figure>
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div class="container">
+        <p class="eyebrow">ICML 2027 Format Preprint</p>
+        <h1 class="hero-title" id="page-title"><span class="title-brand">CerealBench:</span> A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark</h1>
+        <p class="author">Ahmed Shmels Muhe</p>
+        <p class="affiliation">School of Software Technology, Dalian University of Technology, Dalian, China</p>
+        <p class="preprint-note">Acceptance is not claimed.</p>
+        <nav class="hero-actions" aria-label="Paper and code resources">
+          <a class="btn btn-primary" href="assets/CerealBench.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            Paper PDF
+          </a>
+          <a class="btn" href="assets/CerealBench_ICML2027.zip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1"/><path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8"/><path d="M10 12h4"/></svg>
+            LaTeX ZIP
+          </a>
+          <a class="btn" href="https://github.com/ahmecse/CerealBench" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+          <a class="btn" href="assets/CerealBench_GPU.zip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/></svg>
+            GPU package
+          </a>
+          <a class="btn" href="assets/CerealBench.bib">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>
+            BibTeX
+          </a>
+        </nav>
       </div>
     </section>
 
-    <section class="paper-section gpu-section" id="gpu">
-      <div class="gpu-head">
-        <div>
-          <p class="section-kicker">GPU verification</p>
-          <h2>Official GPU reference check, five seeds</h2>
-        </div>
-        <span class="status-pill status-done">Completed · RTX 4060 Ti</span>
-      </div>
-      <div class="gpu-grid">
-        <div class="gpu-copy">
-          <p>The unmodified o-means CUDA/Triton trainer (commit <code>9ecbf0c</code>) and the FAISS GPU e-means path ran on the same 77&times;9 matrix and shared starts for seeds 0 to 4. Host: NVIDIA GeForce RTX 4060 Ti (8 GB), WSL2, Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, faiss-cpu 1.16.1.</p>
-          <p>All ten runs returned six non-empty clusters. GPU o-means mean SSE 14.095 (SD 0.609, silhouette 0.263); GPU e-means 13.101 (SD 0.506, silhouette 0.297). On the same seeds the CPU port gives 13.835 and 13.201. GPU o-means beat Ward on 0/5 seeds and GPU e-means on 1/5. Five seeds are descriptive, not an inferential test.</p>
-          <p>FAISS 1.16.1 no longer exports <code>_SPLIT_EPSILON</code>, which the pinned reference imports; the wrapper restores the pinned value 1e-4 before import, and the vendored files are unchanged. At k = 6 the search is exact, so this checks implementation consistency, not the large-k speed claim.</p>
-          <div class="hero-actions">
-            <a class="btn btn-dark" href="assets/CerealBench_GPU.zip">GPU package with rows and logs</a>
-            <a class="btn" href="https://github.com/ahmecse/CerealBench/blob/main/CerealBench/notes/gpu_verification.md">Verification note</a>
+    <section class="teaser-section" aria-label="Ward linkage overview">
+      <div class="container">
+        <figure class="teaser-card">
+          <div class="teaser-figure">
+            <img src="assets/fig_ward_dendrogram.png" width="2757" height="2610" fetchpriority="high" alt="Ward dendrogram for 77 breakfast cereals at the six-cluster cut h = 1.886, with colored branches and cluster sizes 22, 19, 17, 11, 5, and 3.">
           </div>
+          <div class="teaser-body">
+            <p class="overline">Ward linkage at k = 6</p>
+            <p class="teaser-title">Six clusters at h = 1.886</p>
+            <p class="teaser-copy">Cluster sizes across the 77 cereals:</p>
+            <ul class="cluster-list" aria-label="Cluster sizes: 22, 19, 17, 11, 5, and 3 cereals">
+              <li class="c0">22</li>
+              <li class="c1">19</li>
+              <li class="c2">17</li>
+              <li class="c3">11</li>
+              <li class="c4">5</li>
+              <li class="c5">3</li>
+            </ul>
+            <dl class="teaser-stats">
+              <div><dt>SSE</dt><dd>12.705</dd></div>
+              <div><dt>Silhouette</dt><dd>0.313</dd></div>
+              <div><dt>Subsample ARI</dt><dd>0.761</dd></div>
+              <div><dt>CPU median</dt><dd>0.79<span class="unit">ms</span></dd></div>
+            </dl>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="section" id="abstract" aria-labelledby="abstract-title">
+      <div class="container">
+        <h2 id="abstract-title">Abstract</h2>
+        <p class="abstract-text">Clustering methods such as e-means and o-means are mainly evaluated on large datasets, leaving their behaviour on small tables unclear. CerealBench compares random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features at k = 6, using 100 shared starting seeds and 100 subsamples. Ward linkage leads every single-run metric: lowest SSE (12.705), highest silhouette (0.313), highest subsample stability (ARI 0.761), and fastest CPU runtime (0.79 ms), and it reliably outperforms every randomised method (Holm-adjusted p &lt; 0.0001) and every other linkage. Among the randomised methods e-means has the best mean SSE (13.508), silhouette (0.286), and seed stability (ARI 0.710), though only random-start k-means is reliably worse after Holm correction; o-means beats Ward most often in one run (26/100) but is more variable (mean SSE 13.773). At k = 6 the o-means search is exact and its default batch size differs from e-means (B = 8 versus B = 1); a 2x2 comparison yields nearly equal SSE under the quality law (Holm p = 0.531) and a reliable e-means advantage under the throughput law (13.218 versus 13.773, Holm p &lt; 0.0001). A five-seed CPU-versus-GPU comparison on an NVIDIA RTX 4060 Ti gives mean SSE 13.835 (CPU) versus 14.095 (GPU) for o-means and 13.201 versus 13.101 for e-means, with six non-empty clusters in every run. Code, checksums, and all per-run results are released.</p>
+      </div>
+    </section>
+
+    <section class="section" id="results" aria-labelledby="results-title">
+      <div class="container">
+        <h2 id="results-title">Results</h2>
+        <div class="table-wrap" role="region" aria-label="Clustering results table" tabindex="0">
+          <table class="results-table">
+            <caption>Mean over 100 shared starting seeds at k = 6. Lower SSE is better; Ward is deterministic, so no SD or seed ARI is reported.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Method</th>
+                <th scope="col">SSE mean (SD)</th>
+                <th scope="col">Silhouette</th>
+                <th scope="col">Seed ARI</th>
+                <th scope="col">CPU median (ms)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">k-means (random)</th>
+                <td>14.579 (1.297)</td>
+                <td>0.249</td>
+                <td>0.588</td>
+                <td>1.56</td>
+              </tr>
+              <tr>
+                <th scope="row">k-means++</th>
+                <td>13.819 (0.979)</td>
+                <td>0.278</td>
+                <td>0.648</td>
+                <td>2.64</td>
+              </tr>
+              <tr>
+                <th scope="row">e-means</th>
+                <td>13.508 (0.647)</td>
+                <td>0.286</td>
+                <td>0.710</td>
+                <td>53.63</td>
+              </tr>
+              <tr>
+                <th scope="row">o-means (CPU port)</th>
+                <td>13.773 (1.124)</td>
+                <td>0.267</td>
+                <td>0.657</td>
+                <td>13.35</td>
+              </tr>
+              <tr class="highlight-row">
+                <th scope="row">Ward</th>
+                <td><strong>12.705</strong></td>
+                <td><strong>0.313</strong></td>
+                <td><strong>deterministic</strong></td>
+                <td><strong>0.79</strong></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
-        <aside class="gpu-card">
-          <h3>Raw evidence</h3>
-          <ul class="check-list">
-            <li><strong>5 seeds × 2 methods</strong>, rows and manifests in the package</li>
-            <li>Environment, nvidia-smi, pip freeze, and run logs</li>
-            <li>Per-seed GPU vs CPU comparison CSV</li>
-            <li>Table 6 of the paper reports the summary</li>
-          </ul>
-        </aside>
       </div>
     </section>
 
-    <section class="paper-section">
-      <div class="section-heading">
-        <p class="section-kicker">Download</p>
-        <h2>Paper, LaTeX source, and data</h2>
+    <section class="section" id="linkages" aria-labelledby="linkages-title">
+      <div class="container">
+        <h2 id="linkages-title">Linkage Structure</h2>
+        <div class="figures-grid">
+          <figure class="paper-figure">
+            <div class="figure-frame">
+              <img src="assets/fig_ward_dendrogram.png" width="2757" height="2610" alt="Ward dendrogram for 77 breakfast cereals with a dashed six-cluster cut at h = 1.886 and colored cluster branches.">
+            </div>
+            <figcaption><strong>Ward cut.</strong> At h = 1.886, the six cluster sizes are 22/19/17/11/5/3, and the assignments match scikit-learn exactly (ARI 1.000).</figcaption>
+          </figure>
+          <figure class="paper-figure">
+            <div class="figure-frame">
+              <img src="assets/fig_linkage_dendrograms.png" width="2282" height="1462" alt="Four dendrograms comparing Ward, average, complete, and single linkage at their six-cluster cuts, with SSE, silhouette, and cluster sizes for each rule.">
+            </div>
+            <figcaption><strong>All four linkage rules.</strong> Ward's balanced branches contrast with the long chains and singleton leaves of average, complete, and single linkage.</figcaption>
+          </figure>
+        </div>
       </div>
-      <div class="artifact-grid">
-        <a class="artifact-card" href="assets/CerealBench.pdf">
-          <span class="artifact-ico">PDF</span>
-          <h3>Paper</h3>
-          <p>ICML 2027 preprint format: 11 pages, with the 9-page main body containing all tables and figures, then Impact Statement, AI Disclosure Statement, references.</p>
-          <span class="artifact-link">Download PDF</span>
-        </a>
-        <a class="artifact-card" href="assets/CerealBench_ICML2027.zip">
-          <span class="artifact-ico">ZIP</span>
-          <h3>Full LaTeX project</h3>
-          <p>main.tex, icml2027 styles, bibliography, four figures, six tables, compiled PDF.</p>
-          <span class="artifact-link">Download ZIP</span>
-        </a>
-        <a class="artifact-card" href="assets/CerealBench_GPU.zip">
-          <span class="artifact-ico">GPU</span>
-          <h3>GPU package</h3>
-          <p>Code, official o-means reference, wrappers, completed rows, logs, environment.</p>
-          <span class="artifact-link">Download GPU package</span>
-        </a>
-        <a class="artifact-card" href="assets/CerealBench.bib">
-          <span class="artifact-ico">BIB</span>
-          <h3>BibTeX</h3>
-          <p>Citation for the paper plus the cited works with page numbers and DOIs.</p>
-          <span class="artifact-link">Download BibTeX</span>
-        </a>
-      </div>
-      <p class="small-note">Code: <a href="https://github.com/ahmecse/CerealBench">github.com/ahmecse/CerealBench</a> (Python package, experiment scripts, 22 tests, CPU and GPU wrappers). Data: 80 Cereals, CC BY-SA 3.0, SHA-256 <code>2f876afb0c1ab8949c0d2c9191ea7309fdcfdb333415fef7b987626c223fef7f</code>. The scripts regenerate every CSV, table, and figure.</p>
     </section>
 
-    <section class="paper-section cite-section" id="cite">
-      <div class="section-heading">
-        <p class="section-kicker">Citation</p>
-        <h2>Cite</h2>
+    <section class="section" id="gpu" aria-labelledby="gpu-title">
+      <div class="container">
+        <h2 id="gpu-title">GPU Reference Check</h2>
+        <p class="gpu-text">GPU reference checks ran on an NVIDIA GeForce RTX 4060 Ti (8 GB) under WSL2 with Python 3.12.3, PyTorch 2.11.0+cu128, CUDA 12.8, Triton 3.6.0, and faiss-cpu 1.16.1. Over seeds 0-4, all ten runs returned six non-empty clusters. GPU o-means reached mean SSE 14.095 and silhouette 0.263; GPU e-means reached 13.101 and 0.297. These five-seed results are descriptive. For compatibility with faiss-cpu 1.16.1, the wrapper restores <code>_SPLIT_EPSILON</code> to its pinned value of 1e-4 before import.</p>
       </div>
-      <div class="cite-grid">
-        <div class="bib-box">
-          <div class="bib-head">BibTeX <button id="copy-bib" class="copy-btn" type="button">Copy</button></div>
-          <pre id="bibtex"><code>@misc{muhe2026cerealbench,
-  author       = {Muhe, Ahmed Shmels},
-  title        = {{CerealBench}: A Comparison of k-means, e-means, o-means, and Ward Clustering in a Small-Data Benchmark},
-  year         = {2026},
+    </section>
+
+    <section class="section bib-section" id="cite" aria-labelledby="bib-title">
+      <div class="container">
+        <h2 id="bib-title">BibTeX</h2>
+        <div class="bib-card">
+          <div class="bib-bar">
+            <span class="bib-file">CerealBench.bib</span>
+            <button id="copy-bib" class="copy-btn" type="button" aria-label="Copy BibTeX citation">Copy</button>
+          </div>
+          <pre id="bibtex" tabindex="0"><code>@misc{muhe2026cerealbench,
+  author = {Muhe, Ahmed Shmels},
+  title = {{CerealBench}: A Comparison of k-means, e-means, o-means, and Hierarchical Clustering in a Small-Data Benchmark},
+  year = {2026},
   howpublished = {Preprint},
-  note         = {Project page: https://ahmecse.github.io/CerealBench/},
-  url          = {https://github.com/ahmecse/CerealBench}
+  note = {Project page: https://ahmecse.github.io/CerealBench/},
+  url = {https://github.com/ahmecse/CerealBench}
 }</code></pre>
-        </div>
-        <div class="cite-side">
-          <p><strong>Author:</strong> Ahmed Shmels Muhe, School of Software Technology, Dalian University of Technology, Dalian, China. The paper is an ICML 2027 format preprint; acceptance is not claimed.</p>
         </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
-    <div class="footer-inner">
-      <div>
-        <span class="footer-brand"><span class="brand-mark" aria-hidden="true">🥣</span> CerealBench</span>
-        <p>A small-data benchmark of e-means, o-means, k-means, and Ward clustering.</p>
-      </div>
-      <div class="footer-links">
-        <a href="https://github.com/ahmecse/CerealBench">GitHub</a>
-        <a href="assets/CerealBench.pdf">Paper PDF</a>
-        <a href="assets/CerealBench_ICML2027.zip">LaTeX ZIP</a>
-        <a href="assets/CerealBench.bib">BibTeX</a>
-      </div>
-      <p class="footer-fine">Data: 80 Cereals by Chris Crawford, CC BY-SA 3.0. Last updated December 2026.</p>
+    <div class="container">
+      <p>This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a> (Nerfies style).</p>
     </div>
   </footer>
 

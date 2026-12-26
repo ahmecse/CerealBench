@@ -1,68 +1,68 @@
-/* CerealBench project page — small progressive enhancements */
+/* CerealBench project page: copy the BibTeX citation. */
 (function () {
   "use strict";
 
-  const root = document.documentElement;
-  const toggle = document.getElementById("theme-toggle");
-  const storageKey = "cerealbench-theme";
-
-  function preferredTheme() {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved === "light" || saved === "dark") return saved;
-    } catch (err) { /* storage may be unavailable */ }
-    return window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  }
-
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme);
-    if (toggle) {
-      toggle.setAttribute("aria-pressed", String(theme === "dark"));
-      toggle.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
-      toggle.title = theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
-    }
-  }
-
-  applyTheme(preferredTheme());
-
-  if (toggle) {
-    toggle.addEventListener("click", function () {
-      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next);
-      try { localStorage.setItem(storageKey, next); } catch (err) { /* ignore */ }
-    });
-  }
-
   const copyBtn = document.getElementById("copy-bib");
   const bib = document.getElementById("bibtex");
-  if (copyBtn && bib) {
-    copyBtn.addEventListener("click", async function () {
-      const text = bib.innerText;
-      const original = copyBtn.textContent;
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(text);
-        } else {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand("copy");
-          ta.remove();
-        }
-        copyBtn.textContent = "Copied ✓";
-      } catch (err) {
-        copyBtn.textContent = "Select & copy";
-        const range = document.createRange();
-        range.selectNodeContents(bib);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-      }
-      window.setTimeout(function () { copyBtn.textContent = original; }, 1800);
-    });
+  if (!copyBtn || !bib) return;
+
+  const originalLabel = copyBtn.textContent;
+  const originalAriaLabel = copyBtn.getAttribute("aria-label");
+  let resetTimer;
+
+  function citationText() {
+    const code = bib.querySelector("code") || bib;
+    return code.textContent.replace(/\r\n?/g, "\n").trim();
   }
+
+  async function writeClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+
+    const helper = document.createElement("textarea");
+    helper.value = text;
+    helper.setAttribute("readonly", "");
+    helper.setAttribute("aria-hidden", "true");
+    helper.style.position = "fixed";
+    helper.style.top = "-9999px";
+    helper.style.opacity = "0";
+    document.body.appendChild(helper);
+    helper.focus();
+    helper.select();
+    helper.setSelectionRange(0, helper.value.length);
+    let copied = false;
+    try {
+      copied = document.execCommand("copy");
+    } finally {
+      helper.remove();
+    }
+    if (!copied) throw new Error("Clipboard copy failed");
+  }
+
+  function restoreLabel() {
+    copyBtn.textContent = originalLabel;
+    if (originalAriaLabel) copyBtn.setAttribute("aria-label", originalAriaLabel);
+    copyBtn.classList.remove("is-copied");
+  }
+
+  copyBtn.addEventListener("click", async function () {
+    window.clearTimeout(resetTimer);
+    try {
+      await writeClipboard(citationText());
+      copyBtn.textContent = "Copied";
+      copyBtn.setAttribute("aria-label", "BibTeX citation copied");
+      copyBtn.classList.add("is-copied");
+    } catch (err) {
+      copyBtn.textContent = "Select and copy";
+      copyBtn.classList.remove("is-copied");
+      const range = document.createRange();
+      range.selectNodeContents(bib);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    resetTimer = window.setTimeout(restoreLabel, 2000);
+  });
 })();
