@@ -61,7 +61,7 @@ def main() -> int:
             check("GPU package integrity", z.testzip() is None)
 
     # Report or manuscript archives are not part of this repository.
-    for rel in ("artifacts", "docs/assets/CerealBench.pdf", "docs/assets/CerealBench_ICML2027.zip", "docs/assets/CerealBench.bib"):
+    for rel in ("artifacts", "docs/assets/CerealBench.pdf", "docs/assets/CerealBench_ICML2027.zip"):
         check(f"no report artifact shipped: {rel}", not (ROOT / rel).exists())
 
     print(f"Reproducibility audit: {len(failures)} failed")

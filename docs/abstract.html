@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Abstract | CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data</title>
+  <meta name="description" content="Single-page abstract and key references for CerealBench, a reproducible small-data clustering benchmark on 77 breakfast cereals.">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238C1D40'/%3E%3Ctext x='16' y='22' font-family='Arial,sans-serif' font-size='18' font-weight='700' text-anchor='middle' fill='%23ffffff'%3EC%3C/text%3E%3C/svg%3E">
+  <style>
+    .abstract-page .hero { padding-top: clamp(1.6rem, 3vw, 2.2rem); padding-bottom: .8rem; border-top-width: 4px; }
+    .abstract-page .hero-title { font-size: clamp(1.65rem, 3.1vw, 2.35rem); max-width: 960px; margin-bottom: .7rem; }
+    .abstract-page .hero-actions { margin-top: .9rem; gap: .5rem; }
+    .abstract-page .btn { min-height: 2.25rem; padding: .5rem .9rem; font-size: .8rem; }
+    .abstract-page .section { margin-top: 1rem; }
+    .abstract-sheet {
+      padding: 1.05rem 1.25rem 1rem;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 12px 12px 0;
+      background: #fbf4f6;
+      box-shadow: var(--shadow-sm);
+    }
+    .abstract-sheet h2 {
+      margin: 0 0 .55rem;
+      justify-content: center;
+      color: var(--accent);
+      font-size: 1.12rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .abstract-sheet h2::before { display: none; }
+    .abstract-sheet .abstract-text { margin: 0; max-width: none; font-size: .95rem; line-height: 1.63; }
+    .keywords-line { margin: .75rem 0 0; padding-top: .6rem; border-top: 1px solid #ead7de; color: var(--text); font-size: .82rem; line-height: 1.55; }
+    .keywords-line strong { color: #1B5E3C; }
+    .abstract-page .section h2 { font-size: 1.12rem; margin-bottom: .4rem; }
+    .ref-list { margin: .25rem 0 0; padding-left: 1.35rem; color: var(--text); font-size: .82rem; line-height: 1.5; }
+    .ref-list li { margin-bottom: .3rem; padding-left: .1rem; }
+    .ref-list a { overflow-wrap: anywhere; }
+    .abstract-page .site-footer { margin-top: 1rem; padding: .8rem 0 1rem; }
+    @media print {
+      @page { size: A4; margin: 11mm; }
+      .abstract-page .hero { padding: 0 0 4px; border-top-width: 3px; }
+      .abstract-page .eyebrow { font-size: 7.5px; padding: 1px 6px; margin-bottom: 4px; letter-spacing: .07em; }
+      .abstract-page .hero-title { font-size: 20px; line-height: 1.14; margin-bottom: 3px; }
+      .abstract-page .author { font-size: 12px; margin-bottom: 0; }
+      .abstract-page .affiliation { font-size: 9.5px; }
+      .abstract-page .hero-note { display: none; }
+      .abstract-page .hero-actions { display: none; }
+      .abstract-page .section { margin-top: 7px; }
+      .abstract-page .container { max-width: 100%; padding-inline: 0; }
+      .abstract-sheet { padding: 7px 9px 7px; box-shadow: none; break-inside: avoid; }
+      .abstract-sheet h2 { font-size: 12px; margin-bottom: 3px; }
+      .abstract-sheet .abstract-text { font-size: 9.4px; line-height: 1.43; }
+      .keywords-line { font-size: 8.4px; margin-top: 4px; padding-top: 3px; }
+      .abstract-page .section h2 { font-size: 11.5px; margin: 0 0 2px; }
+      .ref-list { font-size: 8.5px; line-height: 1.38; margin-top: 2px; }
+      .ref-list li { margin-bottom: 2px; }
+      .abstract-page .site-footer { margin-top: 4px; padding: 3px 0 0; font-size: 7.8px; }
+    }
+  </style>
+</head>
+<body class="abstract-page">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="page-title">
+      <div class="container">
+        <p class="eyebrow">CerealBench | Abstract</p>
+        <h1 class="hero-title" id="page-title"><span class="title-brand">CerealBench:</span> An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data</h1>
+        <p class="author">Ahmed Shmels Muhe</p>
+        <p class="affiliation">School of Software Technology, Dalian University of Technology, Dalian, China</p>
+        <p class="hero-note">Single-page abstract and key references.</p>
+        <nav class="hero-actions" aria-label="Abstract page resources">
+          <a class="btn btn-primary" href="index.html">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+            Project page
+          </a>
+          <a class="btn" href="https://github.com/ahmecse/CerealBench" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+            GitHub
+          </a>
+          <a class="btn" href="https://github.com/ahmecse/CerealBench/blob/main/data/cereal.csv" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.66 3.58 3 8 3s8-1.34 8-3V5"/><path d="M4 11v6c0 1.66 3.58 3 8 3s8-1.34 8-3v-6"/></svg>
+            Data CSV
+          </a>
+          <a class="btn" href="assets/CerealBench.bib">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1"/><path d="M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg>
+            BibTeX
+          </a>
+          <a class="btn" href="assets/CerealBench_Abstract.pdf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><path d="M14 2v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+            One-page PDF
+          </a>
+        </nav>
+      </div>
+    </section>
+
+    <section class="section" aria-label="Abstract">
+      <div class="container">
+        <div class="abstract-sheet">
+          <h2>Abstract</h2>
+          <p class="abstract-text">Clustering algorithms such as e-means and o-means are mainly tested on large datasets, leaving their performance on small tables unclear. We compare random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features at k = 6, using 100 shared seeds and 100 subsamples to evaluate SSE, silhouette, ARI agreement, stability, and runtime. Deterministic Ward linkage has the lowest mean SSE (<strong>12.705</strong>), highest silhouette (<strong>0.313</strong>), highest subsample stability (ARI <strong>0.761</strong>), and fastest runtime among the five main configurations (<strong>0.79 ms</strong>). It significantly outperforms every randomized method in SSE and silhouette (Holm-adjusted p &lt; 0.0001) and has lower SSE and higher silhouette than the other linkages. Among randomized methods, e-means has the best mean SSE (<strong>13.508</strong>), silhouette (<strong>0.286</strong>), and seed stability (ARI <strong>0.710</strong>); only random-start k-means is significantly worse than e-means after Holm correction. o-means beats Ward most often in one run (26/100) but is more variable than e-means and k-means++ (mean SSE 13.773; SD 1.124). At k = 6, o-means is exact and its difference from e-means largely reflects default batch size (B = 8 vs. B = 1): results are close under the quality setting (Holm p = 0.531), while e-means significantly outperforms o-means under the throughput setting (13.218 vs. 13.773, Holm p &lt; 0.0001). In a five-seed CPU-versus-GPU check, both methods trail Ward and every GPU run returns six non-empty clusters.</p>
+          <p class="keywords-line"><strong>Keywords:</strong> <em>k-means; e-means; o-means; Ward linkage; hierarchical clustering; cluster validity; stability; silhouette; adjusted Rand index; small tabular data.</em></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="refs-title">
+      <div class="container">
+        <h2 id="refs-title">Key References</h2>
+        <ol class="ref-list">
+          <li><strong>o-means.</strong> Rahul Bajaj, Jaya Nupur, and Anuj Garg. o-means: e-means with a two-level assignment. GitHub repository, Owlgebra AI fork of FAISS, 2026. Reference commit 9ecbf0c. <a href="https://github.com/owlgebra-ai/faiss/tree/main/contrib/o_means" target="_blank" rel="noopener noreferrer">github.com/owlgebra-ai/faiss/tree/main/contrib/o_means</a></li>
+          <li><strong>k-means.</strong> Stuart P. Lloyd. Least squares quantization in PCM. <em>IEEE Transactions on Information Theory</em>, 28(2):129-137, 1982. <a href="https://doi.org/10.1109/TIT.1982.1056489" target="_blank" rel="noopener noreferrer">doi:10.1109/TIT.1982.1056489</a></li>
+          <li><strong>k-means++.</strong> David Arthur and Sergei Vassilvitskii. k-means++: The advantages of careful seeding. In <em>Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms</em>, pages 1027-1035, 2007.</li>
+          <li><strong>e-means.</strong> Swann Bessa, Pierre-Emmanuel Mazaré, Gergely Szilvasy, Loic Cabannes, Hugo Touvron, David Picard, Matthijs Douze, and Hervé Jégou. e-means: outperforming k-means (in one-tenth the epochs). arXiv preprint arXiv:2611.09501, 2026. <a href="https://arxiv.org/abs/2611.09501" target="_blank" rel="noopener noreferrer">arxiv.org/abs/2611.09501</a></li>
+          <li><strong>Ward linkage.</strong> Joe H. Ward, Jr. Hierarchical grouping to optimize an objective function. <em>Journal of the American Statistical Association</em>, 58(301):236-244, 1963. <a href="https://doi.org/10.1080/01621459.1963.10500845" target="_blank" rel="noopener noreferrer">doi:10.1080/01621459.1963.10500845</a></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p><strong>CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering</strong> | <a href="index.html">Project page</a> | <a href="assets/CerealBench_Abstract.pdf">Download this abstract as a one-page PDF</a> | <a href="assets/CerealBench.bib">BibTeX</a></p>
+    </div>
+  </footer>
+</body>
+</html>

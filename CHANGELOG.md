@@ -2,6 +2,21 @@
 
 All notable changes to CerealBench are recorded here. The format follows Keep a Changelog and the project uses semantic versioning for the software package.
 
+## [3.2.0] - 2026-12-27
+
+### Added
+
+- Single-page abstract at `docs/abstract.html` with the role-coded abstract card, keywords, and five key references.
+- One-page abstract PDF at `docs/assets/CerealBench_Abstract.pdf`.
+- BibTeX citation file `docs/assets/CerealBench.bib`, a BibTeX action button on the project page, and a Citation block.
+- Key References section on the project page and abstract page with five entries: o-means, k-means, k-means++, e-means, and Ward linkage.
+
+### Changed
+
+- Project page actions now cover GitHub, Abstract (1 page), Data CSV, BibTeX, and the GPU reference package.
+- Project page print preview updated; abstract page prints on one A4 page.
+- Version bumped to 3.2.0.
+
 ## [3.1.0] - 2026-12-27
 
 ### Changed

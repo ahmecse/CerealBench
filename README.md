@@ -50,9 +50,10 @@ CerealBench/
 ├── docs/                         # GitHub Pages project page
 │   ├── .nojekyll
 │   ├── README.md
+│   ├── abstract.html
 │   ├── index.html
 │   ├── styles.css
-│   └── assets/                   # GPU reference package and four figures
+│   └── assets/                   # GPU reference package, abstract PDF, citation file, four figures
 ├── gpu/
 │   ├── README.md
 │   ├── REFERENCE.md

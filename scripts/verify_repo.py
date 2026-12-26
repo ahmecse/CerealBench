@@ -42,16 +42,20 @@ def main() -> int:
     check("project page exists with final full title", html_path.exists() and title in html)
     check("project page highlights the recommended short name", short in html)
     check("README uses the final full title and short-name highlight", title in readme and short in readme)
-    for token in ("https://github.com/ahmecse/CerealBench", "assets/CerealBench_GPU.zip", "blob/main/data/cereal.csv", "assets/fig_quality.png", "assets/fig_stability_schedule.png", "assets/fig_ward_dendrogram.png", "assets/fig_linkage_dendrograms.png"):
+    for token in ("https://github.com/ahmecse/CerealBench", "assets/CerealBench_GPU.zip", "blob/main/data/cereal.csv", "abstract.html", "assets/CerealBench.bib", "assets/fig_quality.png", "assets/fig_stability_schedule.png", "assets/fig_ward_dendrogram.png", "assets/fig_linkage_dendrograms.png", "Key References", "Citation"):
         check(f"project page references {token}", token in html)
-    for banned in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "assets/CerealBench.bib", "Paper PDF", "LaTeX ZIP", "BibTeX", "ICML", "Preprint", "Acceptance is not claimed", "\u2014", "pending"):
+    for banned in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "Paper PDF", "LaTeX ZIP", "ICML", "Format Preprint", "Acceptance is not claimed", "\u2014", "pending"):
         check(f"project page contains no {banned!r}", banned.lower() not in html.lower())
     check("project page has no script.js dependency", 'src="script.js"' not in html and not (ROOT / "docs" / "script.js").exists())
     css = (ROOT / "docs" / "styles.css").read_text(encoding="utf-8") if (ROOT / "docs" / "styles.css").exists() else ""
     check("project page uses the cardinal red palette", "#8C1D40" in css)
     check("project page has no old navy accent", "#1b4f78" not in css.lower() and "#173f62" not in css.lower())
-    check("project page assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench_GPU.zip", "fig_quality.png", "fig_stability_schedule.png", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
-    for banned in ("CerealBench.pdf", "CerealBench_ICML2027.zip", "CerealBench.bib"):
+    check("project page assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench_GPU.zip", "CerealBench.bib", "CerealBench_Abstract.pdf", "fig_quality.png", "fig_stability_schedule.png", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
+    abstract_path = ROOT / "docs" / "abstract.html"
+    abstract = abstract_path.read_text(encoding="utf-8") if abstract_path.exists() else ""
+    check("single-page abstract exists with full title and short name", abstract_path.exists() and title in abstract and short in abstract and "Key References" in abstract and abstract.count("<li>") == 5)
+    check("abstract page links GitHub, data, BibTeX and PDF", all(x in abstract for x in ("https://github.com/ahmecse/CerealBench", "blob/main/data/cereal.csv", "assets/CerealBench.bib", "assets/CerealBench_Abstract.pdf")))
+    for banned in ("CerealBench.pdf", "CerealBench_ICML2027.zip"):
         check(f"report asset absent from docs/assets: {banned}", not (ROOT / "docs" / "assets" / banned).exists())
 
     # Source, data, tests and project metadata.
@@ -88,6 +92,9 @@ def main() -> int:
         ".github/ISSUE_TEMPLATE/bug_report.md",
         ".github/ISSUE_TEMPLATE/feature_request.md",
         "docs/README.md",
+        "docs/abstract.html",
+        "docs/assets/CerealBench.bib",
+        "docs/assets/CerealBench_Abstract.pdf",
     ):
         check(f"required file exists: {rel}", (ROOT / rel).exists())
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cerealbench"
-version = "3.1.0"
+version = "3.2.0"
 description = "CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering. Reproducible small-data clustering benchmark on 80 Cereals."
 readme = "README.md"
 requires-python = ">=3.10"

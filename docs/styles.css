@@ -852,3 +852,28 @@ main:focus { outline: none; }
   .bib-bar { padding: 3px 8px; }
   .site-footer { margin-top: 2px; padding: 3px 0 0; font-size: 8px; line-height: 1.3; }
 }
+
+/* ---- Key references and citation ---- */
+.ref-list {
+  margin: .15rem 0 0;
+  padding-left: 1.35rem;
+  color: var(--text);
+  font-size: .88rem;
+  line-height: 1.55;
+}
+.ref-list li { margin-bottom: .38rem; padding-left: .12rem; }
+.ref-list li::marker { color: var(--accent); font-weight: 700; }
+.ref-list a { overflow-wrap: anywhere; }
+.bib-download {
+  color: #f3d7e1;
+  font-size: .76rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.bib-download:hover { color: #fff; }
+
+@media print {
+  .bib-download { color: var(--accent); }
+  .ref-list { font-size: 9.4px; line-height: 1.45; }
+  .bib-card pre { font-size: 8px; line-height: 1.35; }
+}

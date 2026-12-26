@@ -7,7 +7,7 @@ authors:
     given-names: Ahmed Shmels
     email: ahmecse@qq.com
     affiliation: "School of Software Technology, Dalian University of Technology, Dalian, China"
-version: 3.1.0
+version: 3.2.0
 date-released: 2026-12-27
 license: MIT
 url: "https://ahmecse.github.io/CerealBench/"

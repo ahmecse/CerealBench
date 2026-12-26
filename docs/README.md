@@ -1,27 +1,36 @@
 # CerealBench project website
 
-Static GitHub Pages site served from `docs/` on the `main` branch of the public repository. The page is self-contained, responsive, and prints on three A4 pages.
+Static GitHub Pages site served from `docs/` on the `main` branch of the public repository. The site is self-contained and needs no external CDN.
 
 ## Files
 
-- `index.html`: red-themed project page with the GitHub, GPU reference package, and data buttons; Figure 1 as the main result; the Overview; the main quality results, stability, configuration, GPU, and cluster-profile tables; Figures 2 to 4; and the footer.
-- `styles.css`: self-contained Academic Project Page Template (Nerfies-derived) stylesheet. The accent is cardinal red `#8C1D40`; no external CDN is required.
-- `assets/`: the GPU reference package (`CerealBench_GPU.zip`) and the four 300 dpi figures used on the page.
+- `index.html`: red-themed project page with five actions: **GitHub**, **Abstract (1 page)**, **Data CSV**, **BibTeX**, and **GPU reference package**. It contains the main result figures, the overview, results tables, **Key References** (five entries), the **Citation** block, and the footer.
+- `abstract.html`: standalone single-page abstract with the red abstract card, keywords, and the same five key references. It prints on one A4 page.
+- `styles.css`: self-contained Academic Project Page Template (Nerfies-derived) stylesheet. Accent colour is cardinal red `#8C1D40`; citation links use green `#1B5E3C`.
+- `assets/`:
+  - `CerealBench_Abstract.pdf`: one-page abstract PDF, 0 warnings, 0 overfull boxes.
+  - `CerealBench.bib`: BibTeX citation for the software release and project page.
+  - `CerealBench_GPU.zip`: GPU reference package with five-seed rows, logs, environment and compatibility note.
+  - `fig_quality.png`, `fig_stability_schedule.png`, `fig_ward_dendrogram.png`, `fig_linkage_dendrograms.png`: 300 dpi page figures.
 
-The page intentionally carries no manuscript, report, PDF, LaTeX archive, or BibTeX download.
+The page carries no manuscript, report, PDF, or LaTeX source.
 
-## Current content
+## Titles
 
-- Full title: **CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data**.
-- Short name (hero highlight): **CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering**.
-- Main result: Ward has the lowest SSE (12.705) and highest silhouette (0.313); e-means is the strongest randomized method on mean SSE (13.508), silhouette (0.286), and seed stability (0.710).
-- Code: https://github.com/ahmecse/CerealBench
-- GPU reference package: `assets/CerealBench_GPU.zip` with five-seed rows, logs, environment, and compatibility note. Host: NVIDIA GeForce RTX 4060 Ti (8 GB), WSL2.
-- Data: linked to `data/cereal.csv` in the GitHub repository.
+- Full title: **CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data**
+- Short name / highlight: **CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering**
+
+## Key references (maximum five)
+
+1. o-means: Bajaj, Nupur, and Garg (2026), GitHub reference commit `9ecbf0c`.
+2. k-means: Lloyd (1982), IEEE Transactions on Information Theory.
+3. k-means++: Arthur and Vassilvitskii (2007), SODA.
+4. e-means: Bessa et al. (2026), arXiv:2611.09501.
+5. Ward linkage: Ward (1963), Journal of the American Statistical Association.
 
 ## Local preview
 
-Open `docs/index.html`, or run:
+Open `docs/index.html` or `docs/abstract.html`, or run:
 
 ```bash
 python -m http.server 8000 -d docs
