@@ -1,0 +1,42 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cerealbench"
+version = "2.1.0"
+description = "A small-data benchmark comparing k-means, e-means, o-means, and hierarchical clustering."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed Shmels Muhe", email = "ahmecse@qq.com" }]
+keywords = ["clustering", "benchmark", "e-means", "o-means", "k-means", "ward", "stability", "small data"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "numpy==2.5.5",
+  "pandas==3.1.2",
+  "scipy==1.18.1",
+  "scikit-learn==1.8.0",
+  "matplotlib==3.11.2",
+  "faiss-cpu==1.16.1",
+  "pymupdf==2.2",
+  "pillow==13.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.urls]
+Homepage = "https://ahmecse.github.io/CerealBench/"
+Repository = "https://github.com/ahmecse/CerealBench"
+Paper = "https://ahmecse.github.io/CerealBench/assets/CerealBench.pdf"
+Issues = "https://github.com/ahmecse/CerealBench/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]

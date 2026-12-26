@@ -1,8 +1,7 @@
-"""Repository audit for the clean CerealBench repository.
+"""Repository audit for the CerealBench GitHub repository.
 
-Checks: README and website links, the released archives (LaTeX ZIP, GPU package),
-data integrity, the pinned GPU reference, and that only code, data, README, the
-project page, and the full LaTeX ZIP are shipped.
+Checks the industry-standard layout, README and website links, released archives,
+data integrity, and the pinned GPU reference.
 """
 
 from __future__ import annotations
@@ -12,7 +11,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 failures: list[str] = []
 
 
@@ -27,9 +26,9 @@ def sha(p: Path) -> str:
 
 
 def main() -> int:
-    # README links resolve locally.
+    # README links and hygiene.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for token in ("docs/assets/CerealBench.pdf", "CerealBench_ICML2027.zip", "docs/assets/CerealBench_GPU.zip", "CerealBench.bib"):
+    for token in ("docs/assets/CerealBench.pdf", "artifacts/CerealBench_ICML2027.zip", "docs/assets/CerealBench_GPU.zip", "artifacts/CerealBench.bib"):
         check(f"README references {token}", token in readme)
     check("README has no pending wording", "pending" not in readme.lower())
     check("README has no em dash", "\u2014" not in readme)
@@ -43,21 +42,45 @@ def main() -> int:
     check("website references both hierarchy figures", "fig_ward_dendrogram.png" in html and "fig_linkage_dendrograms.png" in html)
     check("website assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench.pdf", "CerealBench_ICML2027.zip", "CerealBench_GPU.zip", "CerealBench.bib", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
 
-    # Code and data.
-    for rel in ("CerealBench/data/cereal.csv", "CerealBench/src/cerealbench/__init__.py", "CerealBench/scripts/run_all.py", "CerealBench/gpu/run_all_gpu.sh", "CerealBench/tests/test_data_metrics.py", "CerealBench/requirements.txt"):
+    # Source, data, tests and project meta.
+    for rel in (
+        "data/cereal.csv",
+        "src/cerealbench/__init__.py",
+        "scripts/run_all.py",
+        "scripts/verify_repo.py",
+        "gpu/run_all_gpu.sh",
+        "gpu/README.md",
+        "tests/test_data_metrics.py",
+        "requirements.txt",
+        "pyproject.toml",
+        "LICENSE",
+        "README.md",
+        "CITATION.cff",
+        "CHANGELOG.md",
+        "CONTRIBUTING.md",
+        "CODE_OF_CONDUCT.md",
+        "SECURITY.md",
+        ".editorconfig",
+        "Makefile",
+        ".github/workflows/ci.yml",
+        ".github/pull_request_template.md",
+        ".github/ISSUE_TEMPLATE/bug_report.md",
+        ".github/ISSUE_TEMPLATE/feature_request.md",
+        "artifacts/README.md",
+        "data/README.md",
+    ):
         check(f"required file exists: {rel}", (ROOT / rel).exists())
-    data = ROOT / "CerealBench" / "data" / "cereal.csv"
+
+    data = ROOT / "data" / "cereal.csv"
     if data.exists():
         check("data SHA-256 matches paper", sha(data) == "2f876afb0c1ab8949c0d2c9191ea7309fdcfdb333415fef7b987626c223fef7f")
 
-    # Clean layout: no paper, results, figures, notes, or vendor tree.
-    for rel in ("CerealBench/paper", "CerealBench/results", "CerealBench/figures", "CerealBench/notes", "CerealBench/vendor"):
-        check(f"removed from clean repo: {rel}", not (ROOT / rel).exists())
-    for rel in ("CerealBench.pdf", "CerealBench_Overleaf.zip", "CerealBench_GPU.zip"):
-        check(f"removed from clean repo root: {rel}", not (ROOT / rel).exists())
+    # Layout: package at repo root, no old nested project or stale build outputs.
+    for rel in ("CerealBench", "results", "figures", "notes", "vendor", "paper"):
+        check(f"removed/absent from repository root: {rel}", not (ROOT / rel).exists())
 
     # GPU reference pinned.
-    gpu_ref = ROOT / "CerealBench" / "gpu" / "o_means_ref"
+    gpu_ref = ROOT / "gpu" / "o_means_ref"
     expected_gpu = {
         "o_means.py": "32579141523d15655cade49f319ae8122cf2223a60190e5fc19308f737c8421f",
         "schedule.py": "0f784b99f4ce7112fb4c9f2e4bcf5364c831dc677e4672d26b280598a76e21c2",
@@ -66,9 +89,9 @@ def main() -> int:
     }
     check("GPU reference files present with pinned hashes", all((gpu_ref / n).exists() and sha(gpu_ref / n) == h for n, h in expected_gpu.items()))
 
-    # LaTeX ZIP.
-    latex_zip = ROOT / "CerealBench_ICML2027.zip"
-    check("LaTeX ZIP exists", latex_zip.exists())
+    # LaTeX artifact.
+    latex_zip = ROOT / "artifacts" / "CerealBench_ICML2027.zip"
+    check("LaTeX ZIP exists in artifacts/", latex_zip.exists())
     if latex_zip.exists():
         with zipfile.ZipFile(latex_zip) as z:
             names = set(z.namelist())
@@ -79,7 +102,7 @@ def main() -> int:
             check("LaTeX main.tex keeps the GPU table and both hierarchy figures in the main body", "tab_gpu" in main_tex and "fig_ward_dendrogram" in main_tex and "fig_linkage_dendrograms" in main_tex)
             check("LaTeX ZIP integrity", z.testzip() is None)
 
-    # GPU package.
+    # GPU package in website assets.
     gpu_zip = ROOT / "docs" / "assets" / "CerealBench_GPU.zip"
     check("GPU package exists", gpu_zip.exists())
     if gpu_zip.exists():

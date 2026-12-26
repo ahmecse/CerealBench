@@ -49,7 +49,7 @@ def main() -> int:
     check("GPU: preflight and runner scripts present", all((ROOT / "scripts" / n).exists() for n in ("gpu_check.py", "run_gpu_omeans.py", "run_gpu_emeans.py", "_gpu_common.py")))
 
     # Released archives.
-    latex_zip = ROOT.parent / "CerealBench_ICML2027.zip"
+    latex_zip = ROOT / "artifacts" / "CerealBench_ICML2027.zip"
     check("LaTeX project zip present", latex_zip.exists() and latex_zip.stat().st_size > 0)
     if latex_zip.exists():
         with zipfile.ZipFile(latex_zip) as z:
@@ -60,7 +60,7 @@ def main() -> int:
             main_tex = z.read("main.tex").decode("utf-8", "ignore")
             check("LaTeX zip has no appendix and uses icml2027", "icml2027" in main_tex and "\\appendix" not in main_tex)
 
-    gpu_zip = ROOT.parent / "docs" / "assets" / "CerealBench_GPU.zip"
+    gpu_zip = ROOT / "docs" / "assets" / "CerealBench_GPU.zip"
     check("GPU package present", gpu_zip.exists() and gpu_zip.stat().st_size > 0)
     if gpu_zip.exists():
         with zipfile.ZipFile(gpu_zip) as z:
