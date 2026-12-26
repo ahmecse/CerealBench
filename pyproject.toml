@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cerealbench"
-version = "3.0.0"
-description = "A small-data benchmark comparing k-means, e-means, o-means, and hierarchical clustering."
+version = "3.1.0"
+description = "CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering. Reproducible small-data clustering benchmark on 80 Cereals."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Ahmed Shmels Muhe", email = "ahmecse@qq.com" }]
-keywords = ["clustering", "benchmark", "e-means", "o-means", "k-means", "ward", "stability", "small data"]
+keywords = ["clustering", "benchmark", "e-means", "o-means", "k-means", "ward", "stability", "small tabular data"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Science/Research",

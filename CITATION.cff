@@ -1,18 +1,20 @@
 cff-version: 1.2.0
 message: "If you use the CerealBench code or data, please cite this software release and the underlying methods and dataset."
-title: "CerealBench: Clustering Benchmark Code and Reproducible Experiments on Small Tabular Data"
+title: "CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data"
 type: software
 authors:
   - family-names: Muhe
     given-names: Ahmed Shmels
     email: ahmecse@qq.com
     affiliation: "School of Software Technology, Dalian University of Technology, Dalian, China"
-version: 3.0.0
+version: 3.1.0
 date-released: 2026-12-27
 license: MIT
 url: "https://ahmecse.github.io/CerealBench/"
 repository-code: "https://github.com/ahmecse/CerealBench"
 keywords:
+  - k-means vs. e-means, o-means, and hierarchical clustering
+  - small tabular data
   - clustering
   - benchmark
   - k-means

@@ -37,8 +37,11 @@ def main() -> int:
     # Project page: code, results, and red palette; no report assets or links.
     html_path = ROOT / "docs" / "index.html"
     html = html_path.read_text(encoding="utf-8") if html_path.exists() else ""
-    title = "An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data"
-    check("project page exists with final title", html_path.exists() and title in html)
+    title = "CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data"
+    short = "CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering"
+    check("project page exists with final full title", html_path.exists() and title in html)
+    check("project page highlights the recommended short name", short in html)
+    check("README uses the final full title and short-name highlight", title in readme and short in readme)
     for token in ("https://github.com/ahmecse/CerealBench", "assets/CerealBench_GPU.zip", "blob/main/data/cereal.csv", "assets/fig_quality.png", "assets/fig_stability_schedule.png", "assets/fig_ward_dendrogram.png", "assets/fig_linkage_dendrograms.png"):
         check(f"project page references {token}", token in html)
     for banned in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "assets/CerealBench.bib", "Paper PDF", "LaTeX ZIP", "BibTeX", "ICML", "Preprint", "Acceptance is not claimed", "\u2014", "pending"):

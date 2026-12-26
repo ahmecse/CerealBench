@@ -12,7 +12,8 @@ The page intentionally carries no manuscript, report, PDF, LaTeX archive, or Bib
 
 ## Current content
 
-- Title: **An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data**.
+- Full title: **CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data**.
+- Short name (hero highlight): **CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering**.
 - Main result: Ward has the lowest SSE (12.705) and highest silhouette (0.313); e-means is the strongest randomized method on mean SSE (13.508), silhouette (0.286), and seed stability (0.710).
 - Code: https://github.com/ahmecse/CerealBench
 - GPU reference package: `assets/CerealBench_GPU.zip` with five-seed rows, logs, environment, and compatibility note. Host: NVIDIA GeForce RTX 4060 Ti (8 GB), WSL2.

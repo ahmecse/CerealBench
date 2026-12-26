@@ -3,11 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CerealBench: An Empirical Comparison of k-means,
-e-means, o-means, and Hierarchical Clustering on
-Small Benchmark Data</title>
-  <meta name="description" content="CerealBench is a reproducible small-data clustering benchmark on 77 breakfast cereals at k = 6, comparing k-means, k-means++, e-means, o-means, and hierarchical clustering.">
-  <meta property="og:title" content="An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data">
+  <title>CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data</title>
+  <meta name="description" content="CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering. A reproducible small-data clustering benchmark on 77 breakfast cereals at k = 6.">
+  <meta property="og:title" content="CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data">
   <meta property="og:description" content="Code, data, and reproducible experiments for a small-data clustering benchmark on 80 Cereals, with a five-seed GPU reference check.">
   <meta property="og:type" content="website">
   <link rel="stylesheet" href="styles.css">
@@ -19,8 +17,8 @@ Small Benchmark Data</title>
   <main id="main" tabindex="-1">
     <section class="hero" id="top" aria-labelledby="page-title">
       <div class="container">
-        <p class="eyebrow">CerealBench | Clustering benchmark on 80 Cereals</p>
-        <h1 class="hero-title" id="page-title">An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data</h1>
+        <p class="eyebrow">CerealBench | k-means vs. e-means, o-means, and Hierarchical Clustering</p>
+        <h1 class="hero-title" id="page-title"><span class="title-brand">CerealBench:</span> An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data</h1>
         <p class="author">Ahmed Shmels Muhe</p>
         <p class="affiliation">School of Software Technology, Dalian University of Technology, Dalian, China</p>
         <p class="hero-note">Code, data, and reproducible experiments.</p>
@@ -56,7 +54,7 @@ Small Benchmark Data</title>
     <section class="section" id="overview" aria-labelledby="overview-title">
       <div class="container">
         <h2 id="overview-title">Overview</h2>
-        <p class="abstract-text">Clustering algorithms such as e-means and o-means are mainly tested on large datasets, leaving their performance on small tables unclear. We systematically compare random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features (k = 6), evaluating cluster quality (SSE recomputed from final labels and silhouette score), stability across random seeds and data subsamples (ARI), partition agreement, and runtime over 100 shared starting seeds and 100 subsamples. Deterministic Ward linkage leads on every primary single-run metric: lowest SSE (<strong>12.705</strong>), highest silhouette (<strong>0.313</strong>), highest subsample stability (ARI <strong>0.761</strong>), and fastest CPU runtime among the five main configurations (<strong>0.79 ms</strong>). It reliably outperforms every randomized method in SSE and silhouette (Holm-adjusted p &lt; 0.0001) and also has lower SSE and higher silhouette than average, complete, and single linkage; among those linkages, complete is second by SSE (16.536) and average is second by silhouette (0.271). Among the randomized methods, e-means achieves the best mean SSE (<strong>13.508</strong>), silhouette (<strong>0.286</strong>), and seed stability (ARI <strong>0.710</strong>). Only random-start k-means is reliably worse than e-means among these methods after Holm correction; the differences from o-means and k-means++ are not reliable. o-means beats Ward most often in a single run (26/100) but is more variable than e-means and k-means++ (mean SSE 13.773; SD 1.124). At k = 6, o-means checks every cluster centre directly, so its difference from e-means comes largely from their default batch sizes (B = 8 vs. B = 1): testing both combinations in a 2 &times; 2 comparison gives nearly equal results under the quality setting (Holm p = 0.531), while e-means reliably outperforms o-means under the throughput setting (13.218 vs. 13.773, Holm p &lt; 0.0001). In a five-seed CPU-versus-GPU comparison, o-means achieves a mean SSE of 13.835 on CPU versus 14.095 on GPU (silhouette 0.269 vs. 0.263), and e-means achieves 13.201 on CPU versus 13.101 on GPU (silhouette 0.277 vs. 0.297), with both still trailing Ward and every GPU run returning six non-empty clusters. Code, checksums, and per-run results are available in the <a href="https://github.com/ahmecse/CerealBench" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
+        <p class="abstract-text">Clustering algorithms such as e-means and o-means are mainly tested on large datasets, leaving their performance on small tables unclear. We compare random-start k-means, k-means++, e-means, o-means, and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features (k = 6), using 100 shared seeds and 100 subsamples to evaluate SSE, silhouette, ARI agreement, stability, and runtime. Deterministic Ward linkage has the lowest mean SSE (<strong>12.705</strong>), highest silhouette (<strong>0.313</strong>), highest subsample stability (ARI <strong>0.761</strong>), and fastest runtime among the five main configurations (<strong>0.79 ms</strong>). It significantly outperforms every randomized method in SSE and silhouette (Holm-adjusted p &lt; 0.0001) and has lower SSE and higher silhouette than the other linkages. Among randomized methods, e-means has the best mean SSE (<strong>13.508</strong>), silhouette (<strong>0.286</strong>), and seed stability (ARI <strong>0.710</strong>); only random-start k-means is significantly worse than e-means after Holm correction. o-means beats Ward most often in one run (26/100) but is more variable than e-means and k-means++ (mean SSE 13.773; SD 1.124). At k = 6, o-means is exact and its difference from e-means largely reflects default batch size (B = 8 vs. B = 1): results are close under the quality setting (Holm p = 0.531), while e-means significantly outperforms o-means under the throughput setting (13.218 vs. 13.773, Holm p &lt; 0.0001). In a five-seed CPU-versus-GPU check, both methods trail Ward and every GPU run returns six non-empty clusters. Code, checksums, and per-run results are available in the <a href="https://github.com/ahmecse/CerealBench" target="_blank" rel="noopener noreferrer">GitHub repository</a>.</p>
       </div>
     </section>
 
@@ -86,7 +84,7 @@ Small Benchmark Data</title>
             </tbody>
           </table>
         </div>
-        <p class="takeaway"><strong>Takeaway.</strong> Ward has the lowest mean SSE and highest mean silhouette. e-means has the best randomized mean SSE, silhouette, and seed stability; among randomized methods only random-start k-means is reliably worse than e-means after Holm correction.</p>
+        <p class="takeaway"><strong>Takeaway.</strong> Ward has the lowest mean SSE and highest mean silhouette. e-means has the best randomized mean SSE, silhouette, and seed stability; among randomized methods only random-start k-means is significantly worse than e-means after Holm correction.</p>
       </div>
     </section>
 
@@ -98,7 +96,7 @@ Small Benchmark Data</title>
           <div class="figure-frame">
             <img src="assets/fig_stability_schedule.png" width="2030" height="734" loading="lazy" alt="Figure 2: (a) stability and fidelity with bootstrap intervals for seed stability, subsample stability, and full-data agreement; (b) two-by-two batch-law ablation mean SSE for e-means and the o-means CPU port under quality and throughput laws.">
           </div>
-          <figcaption><span class="fig-tag">Figure 2</span> <strong>(a) Stability and fidelity</strong> with 95% bootstrap intervals. Seed stability uses all 100 full-data runs; subsample stability uses 100 fits on random 62-cereal subsets scored on shared in-bag rows; full-data agreement compares subset fits with the full-data seed-0 partition. Ward has no seed stability because it is deterministic. <strong>(b) Two-by-two batch-law ablation</strong> over 100 shared initializations: points are mean SSE with 95% bootstrap intervals; both implementations receive the same initial centres, and at k = 6 the o-means&dagger; port uses exact dense assignment.</figcaption>
+          <figcaption><span class="fig-tag">Figure 2</span> <strong>(a) Stability and fidelity</strong> with 95% bootstrap intervals. Seed stability uses all 100 full-data runs; subsample stability uses 100 fits on random 62-cereal subsets scored on shared in-bag rows; full-data agreement compares subset fits with the full-data seed-0 partition. Ward has no seed stability because it is deterministic. <strong>(b) Two-by-two batch-law ablation</strong> over 100 shared initializations: points are mean SSE with 95% bootstrap intervals; both implementations receive the same initial centers, and at k = 6 the o-means&dagger; port uses exact dense assignment.</figcaption>
         </figure>
         <p class="takeaway"><strong>Takeaway.</strong> e-means has the highest seed stability (0.710) and subsample stability (0.666) among randomized methods. Full-data agreement is highest for k-means++ (0.759), followed by o-means&dagger; (0.742) and e-means (0.725). At k = 6, the e-means versus o-means gap is largely a default batch-size effect.</p>
       </div>
@@ -176,17 +174,17 @@ Small Benchmark Data</title>
         <h2 id="profiles-title">What the Ward Clusters Contain</h2>
         <div class="table-wrap" role="region" aria-label="Simplified Ward cluster profiles table" tabindex="0">
           <table class="results-table profile-table">
-            <caption><strong>Ward cluster profiles (simplified).</strong> Cluster composition for the primary Ward partition, ordered by decreasing size. Values are raw-label cluster means per serving; fibre and sugars in grams. Examples are representative cereals from each cluster.</caption>
+            <caption><strong>Ward cluster profiles (simplified).</strong> Cluster composition for the primary Ward partition, ordered by decreasing size. Values are raw-label cluster means per serving; fiber and sugars in grams. Examples are representative cereals from each cluster.</caption>
             <thead>
-              <tr><th scope="col">Cluster</th><th scope="col">Profile</th><th scope="col">n</th><th scope="col">Fibre (g)</th><th scope="col">Sugars (g)</th><th scope="col">Example cereals</th></tr>
+              <tr><th scope="col">Cluster</th><th scope="col">Profile</th><th scope="col">n</th><th scope="col">Fiber (g)</th><th scope="col">Sugars (g)</th><th scope="col">Example cereals</th></tr>
             </thead>
             <tbody>
-              <tr><th scope="row">C0</th><td class="left">sweet low-fibre</td><td>22</td><td>0.6</td><td>11.3</td><td class="left">Froot Loops; Cocoa Puffs; Lucky Charms</td></tr>
+              <tr><th scope="row">C0</th><td class="left">sweet low-fiber</td><td>22</td><td>0.6</td><td>11.3</td><td class="left">Froot Loops; Cocoa Puffs; Lucky Charms</td></tr>
               <tr><th scope="row">C1</th><td class="left">bran / raisin / oat</td><td>19</td><td>3.2</td><td>9.1</td><td class="left">Raisin Bran; Basic 4; Mueslix Crispy Blend</td></tr>
               <tr><th scope="row">C2</th><td class="left">whole-grain flakes</td><td>17</td><td>1.7</td><td>3.3</td><td class="left">Corn Flakes; Cheerios; Special K</td></tr>
               <tr><th scope="row">C3</th><td class="left">low-sodium cooked / wheat</td><td>11</td><td>2.1</td><td>2.5</td><td class="left">Puffed Rice; Shredded Wheat; Maypo</td></tr>
               <tr><th scope="row">C4</th><td class="left">vitamin-fortified</td><td>5</td><td>1.4</td><td>4.8</td><td class="left">Product 19; Total Whole Grain; Total Corn Flakes</td></tr>
-              <tr><th scope="row">C5</th><td class="left">high-fibre bran</td><td>3</td><td>11.0</td><td>3.7</td><td class="left">All-Bran; 100% Bran; All-Bran with Extra Fiber</td></tr>
+              <tr><th scope="row">C5</th><td class="left">high-fiber bran</td><td>3</td><td>11.0</td><td>3.7</td><td class="left">All-Bran; 100% Bran; All-Bran with Extra Fiber</td></tr>
             </tbody>
           </table>
         </div>

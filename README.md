@@ -1,4 +1,6 @@
-# CerealBench
+# CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data
+
+**CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering**
 
 [![CI](https://github.com/ahmecse/CerealBench/actions/workflows/ci.yml/badge.svg)](https://github.com/ahmecse/CerealBench/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)

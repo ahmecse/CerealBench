@@ -2,6 +2,15 @@
 
 All notable changes to CerealBench are recorded here. The format follows Keep a Changelog and the project uses semantic versioning for the software package.
 
+## [3.1.0] - 2026-12-27
+
+### Changed
+
+- Finalized the full title everywhere: **CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data**.
+- Added the recommended short name as the GitHub, project-page, and README highlight: **CerealBench: k-means vs. e-means, o-means, and Hierarchical Clustering**.
+- Project page hero now shows the full title with the CerealBench brand highlighted in cardinal red, and the short name in the eyebrow.
+- README, CITATION.cff, pyproject.toml, docs/README.md, and repository audit updated to the final full and short titles.
+
 ## [3.0.0] - 2026-12-27
 
 ### Changed
