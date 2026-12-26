@@ -6,23 +6,37 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
 
-CerealBench is a reproducible small-data clustering benchmark. It compares random-start k-means, k-means++, e-means, o-means (audited CPU port), and hierarchical clustering (Ward, average, complete, and single linkage) on 77 breakfast cereals with nine Min-Max-scaled nutritional features at k = 6.
+CerealBench is a reproducible empirical comparison of clustering algorithms on small tabular data. It evaluates random-start **k-means**, **k-means++**, **e-means**, **o-means**, and **hierarchical clustering** (Ward, average, complete, and single linkage) on 77 breakfast cereals across nine Min-Max-scaled nutritional features (`k = 6`).
 
-Every method receives the same matrix, metrics, and test protocol. Stochastic methods run on 100 shared seeds, stability is measured over 100 data subsamples, and a five-seed GPU reference check of the official implementations is included.
+Every method receives the same preprocessed matrix, shared evaluation metrics (SSE recomputed from final hard labels, silhouette score, ARI, NMI, and runtime), and statistical test protocol. Randomized methods run across 100 shared seeds, stability is measured over 100 data subsamples, and a five-seed GPU check verifies the official CUDA/Triton implementations against the audited CPU port.
 
-[Project page](https://ahmecse.github.io/CerealBench/) | [GPU reference package](docs/assets/CerealBench_GPU.zip) | [Data](data/cereal.csv)
+[Project Page](https://ahmecse.github.io/CerealBench/) | [GPU Reference Package](docs/assets/CerealBench_GPU.zip) | [Dataset (`cereal.csv`)](data/cereal.csv)
 
-## What is implemented
+## Key Results (`k = 6`, 100 Shared Seeds)
 
-- `src/cerealbench/data.py`: loads the 80 Cereals table, handles the -1 missing-value sentinels (median imputation by default), and applies Min-Max scaling.
-- `src/cerealbench/metrics.py`: SSE recomputed from final hard labels, silhouette score, ARI, NMI, and cluster-size helpers.
-- `src/cerealbench/methods.py`: k-means (random start), k-means++, e-means, and hierarchical clustering (Ward, average, complete, single).
-- `src/cerealbench/omeans_cpu.py`: audited NumPy port of the o-means training loop for the exact-assignment regime at small k.
-- `scripts/run_*.py`: experiment runners for main runs, linkage, subsampling, runtime, schedule ablation, missing-value treatment, epoch budget, and k sensitivity.
-- `scripts/analyze_results.py`, `scripts/make_figures.py`, `scripts/make_hierarchical_plots.py`, `scripts/make_tables.py`: summaries, plots, and tables from saved CSVs.
-- `gpu/`: official o-means CUDA/Triton reference (hash-pinned), FAISS GPU e-means runner, environment setup, and the validation protocol.
+| Method | Mean SSE (SD) | Silhouette | Seed ARI | Subsample ARI | Beats Ward | CPU Runtime (ms) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Ward** | **12.705** (0.000) | **0.313** | — | **0.761** | — | **0.79** |
+| **e-means** | 13.508 (0.647) | 0.286 | **0.710** | 0.666 | 11/100 | 53.63 |
+| **o-means** (CPU port) | 13.773 (1.124) | 0.267 | 0.657 | 0.636 | **26/100** | 13.35 |
+| **k-means++** | 13.819 (0.979) | 0.278 | 0.648 | 0.644 | 20/100 | 2.64 |
+| **k-means (random)** | 14.579 (1.297) | 0.249 | 0.588 | 0.583 | 5/100 | 1.56 |
 
-## Project structure
+- **Ward linkage** leads every single-run metric and outperforms all randomized methods (Holm-adjusted `p < 0.0001`) as well as complete (SSE 16.536), average (18.115), and single linkage (22.698).
+- **Schedule ablation (`2 × 2`)**: At `k = 6`, o-means checks every centroid directly (`nlist = nprobe = 6`); e-means and o-means perform similarly under the quality law (Holm `p = 0.531`), while e-means outperforms o-means under the throughput law (13.218 vs. 13.773, Holm `p < 0.0001`).
+- **GPU check (5 seeds, RTX 4060 Ti)**: o-means scores 14.095 on GPU vs. 13.835 on CPU (silhouette 0.263 vs. 0.269); e-means scores 13.101 on GPU vs. 13.201 on CPU (silhouette 0.297 vs. 0.277), with all runs returning six non-empty clusters.
+
+## What Is Implemented
+
+- `src/cerealbench/data.py`: loads the 80 Cereals table, handles `-1` missing-value sentinels (median imputation by default), and applies Min-Max scaling.
+- `src/cerealbench/metrics.py`: within-cluster SSE recomputed from final hard labels, Euclidean silhouette score, ARI, NMI, and cluster-size utilities.
+- `src/cerealbench/methods.py`: random-start k-means, k-means++, e-means, and hierarchical clustering (Ward, average, complete, single).
+- `src/cerealbench/omeans_cpu.py`: audited NumPy port of the o-means training loop for the exact-assignment regime at small `k`.
+- `scripts/run_*.py`: experiment runners for main runs, linkage sensitivity, subsampling, runtime, schedule ablation, missing-value handling, epoch budget, and `k` sensitivity.
+- `scripts/analyze_results.py`, `scripts/make_figures.py`, `scripts/make_hierarchical_plots.py`, `scripts/make_tables.py`: statistical summaries, publication figures, and LaTeX tables rebuilt directly from saved CSVs.
+- `gpu/`: official o-means CUDA/Triton reference (hash-pinned), FAISS GPU e-means runner, environment setup scripts, and validation protocol.
+
+## Project Structure
 
 ```text
 CerealBench/
@@ -92,9 +106,9 @@ CerealBench/
     └── test_hierarchy_gpu.py
 ```
 
-Generated outputs (`results/`, `figures/`, `build/`, virtual environments) are ignored by Git and regenerated by the scripts.
+## Quick Start
 
-## Quick start
+Python 3.10 or newer is required (the pinned environment was tested on Python 3.14.8).
 
 ```bash
 python -m venv .venv
@@ -107,24 +121,24 @@ python scripts/verify_repo.py
 python scripts/verify_artifacts.py
 ```
 
-Or use `make test` and `make verify`. Python 3.10 or newer is required; the pinned environment was tested with Python 3.14.8.
+Alternatively, run `make test` and `make verify`.
 
-As an installable package:
+To install as an editable package:
 
 ```bash
 python -m pip install -e .
 python -c "import cerealbench; print(cerealbench.__version__)"
 ```
 
-## Reproducing the benchmark
+## Reproducing the Experiments
 
-Run the full CPU benchmark:
+Run the full CPU suite:
 
 ```bash
 python scripts/run_all.py
 ```
 
-Then rebuild summaries, figures, and tables from the saved CSVs:
+Rebuild all statistical summaries, figures, and tables from the saved CSVs:
 
 ```bash
 python scripts/analyze_results.py
@@ -133,25 +147,25 @@ python scripts/make_hierarchical_plots.py
 python scripts/make_tables.py
 ```
 
-Individual experiments can be run separately with the corresponding script in `scripts/`:
+Individual experiments can be executed directly from `scripts/`:
 
 | Script | Experiment |
-|---|---|
-| `run_main.py` | 100 shared seeds for k-means, k-means++, e-means, o-means port, and Ward |
-| `run_linkage.py` | Ward, average, complete, and single linkage sensitivity |
-| `run_subsample.py` | 100 subsamples for stability and full-data agreement |
-| `run_runtime.py` | Warm single-threaded fit times |
-| `run_schedule_ablation.py` | 2 x 2 batch-law ablation |
-| `run_missing_sensitivity.py` | Median, mean, and complete-case missing-value treatment |
+| :--- | :--- |
+| `run_main.py` | 100 shared seeds for k-means, k-means++, e-means, o-means CPU port, and Ward |
+| `run_linkage.py` | Ward, average, complete, and single linkage comparison |
+| `run_subsample.py` | 100 random subsamples for stability and full-data agreement |
+| `run_runtime.py` | 120 warm single-threaded CPU fit times per method |
+| `run_schedule_ablation.py` | `2 × 2` batch-law ablation (quality vs. throughput) |
+| `run_missing_sensitivity.py` | Median imputation, mean imputation, and complete-case sensitivity |
 | `run_epoch_budget.py` | Epoch-budget sensitivity |
-| `run_k_sensitivity.py` | Exploratory k sensitivity |
-| `run_gpu_omeans.py`, `run_gpu_emeans.py` | Official GPU reference runs |
+| `run_k_sensitivity.py` | Exploratory `k` sensitivity |
+| `run_gpu_omeans.py`, `run_gpu_emeans.py` | Official five-seed GPU reference runs |
 
-Each experiment writes a manifest with its seed range, data policy, pinned versions, and thread settings, together with per-run labels, CSVs, and fitted configurations. SSE can be recomputed from the saved labels with the shared metric code.
+Each experiment records its seed range, data policy, pinned package versions, and thread settings alongside per-run labels, summary CSVs, and fitted configurations. Every SSE value can be independently recomputed from the saved labels using `src/cerealbench/metrics.py`.
 
-## GPU reference check
+## GPU Reference Check
 
-The optional GPU check runs on a compatible NVIDIA host and does not affect the CPU results:
+The optional GPU verification runs on a compatible NVIDIA host and does not alter the CPU results:
 
 ```bash
 bash gpu/setup_gpu_env.sh
@@ -160,14 +174,18 @@ export CUDA_VISIBLE_DEVICES=0
 bash gpu/run_all_gpu.sh
 ```
 
-See `gpu/README.md`, `gpu/RUN_GPU_SERVER.md`, and `gpu/REFERENCE.md` for setup, the Python 3.10/3.11 fallback, and pinned reference hashes. FAISS 1.16.1 no longer exports `_SPLIT_EPSILON`, which the pinned o-means reference imports; the wrapper restores the pinned value 1e-4 before import and the vendored reference files are unchanged.
+See [`gpu/README.md`](gpu/README.md), [`gpu/RUN_GPU_SERVER.md`](gpu/RUN_GPU_SERVER.md), and [`gpu/REFERENCE.md`](gpu/REFERENCE.md) for setup details, the Python 3.10/3.11 fallback, and pinned reference hashes. Because FAISS 1.16.1 no longer exports `_SPLIT_EPSILON` (imported by the pinned o-means reference), the wrapper restores `1e-4` before import while leaving the vendored reference files unmodified.
 
-## Data and license
+## Data, License, and Citation
 
-- Data: 80 Cereals by Chris Crawford, CC BY-SA 3.0, via the public mirror at `https://github.com/amalieshi/2022Q3_breakfast_cereal`. SHA-256: `2f876afb0c1ab8949c0d2c9191ea7309fdcfdb333415fef7b987626c223fef7f`. See `data/README.md`.
-- Code: MIT License (see `LICENSE`).
-- Vendored `gpu/o_means_ref` retains its upstream MIT license.
+- **Code license:** MIT (see [`LICENSE`](LICENSE)).
+- **Dataset:** *80 Cereals* by Chris Crawford ([Kaggle](https://www.kaggle.com/datasets/crawford/80-cereals)), licensed under CC BY-SA 3.0, mirrored at [github.com/amalieshi/2022Q3_breakfast_cereal](https://github.com/amalieshi/2022Q3_breakfast_cereal) (see [`data/README.md`](data/README.md) for SHA-256 checksums and preprocessing notes).
+- **Citation:** See [`CITATION.cff`](CITATION.cff) or use GitHub's *Cite this repository* button in the sidebar.
 
-## Contributing and security
+## References
 
-See `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `SECURITY.md`. Issues and pull requests are welcome; changes to reported numbers must include the saved output that produces them.
+1. **o-means:** Rahul Bajaj, Jaya Nupur, and Anuj Garg. *o-means: e-means with a Two-Level Assignment*. GitHub repository, Owlgebra AI fork of FAISS, 2026 (reference commit `9ecbf0c`). [github.com/owlgebra-ai/faiss/tree/main/contrib/o_means](https://github.com/owlgebra-ai/faiss/tree/main/contrib/o_means)
+2. **k-means:** Stuart P. Lloyd. *Least Squares Quantization in PCM*. IEEE Transactions on Information Theory, 28(2):129–137, 1982. [doi:10.1109/TIT.1982.1056489](https://doi.org/10.1109/TIT.1982.1056489)
+3. **k-means++:** David Arthur and Sergei Vassilvitskii. *k-means++: The Advantages of Careful Seeding*. In *Proceedings of the Eighteenth Annual ACM-SIAM Symposium on Discrete Algorithms (SODA)*, pp. 1027–1035, 2007.
+4. **e-means:** Swann Bessa, Pierre-Emmanuel Mazaré, Gergely Szilvasy, Loic Cabannes, Hugo Touvron, David Picard, Matthijs Douze, and Hervé Jégou. *e-means: Outperforming k-means (in One-Tenth the Epochs)*. arXiv preprint, 2026. [arXiv:2611.09501](https://arxiv.org/abs/2611.09501)
+5. **Ward linkage:** Joe H. Ward, Jr. *Hierarchical Grouping to Optimize an Objective Function*. Journal of the American Statistical Association, 58(301):236–244, 1963. [doi:10.1080/01621459.1963.10500845](https://doi.org/10.1080/01621459.1963.10500845)
