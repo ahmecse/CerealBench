@@ -3,7 +3,8 @@
 Verifies the shipped input data, the pinned GPU reference sources, the GPU
 runner scripts, and the released GPU reference package. Generated experiment
 outputs (results/, figures/) are rebuilt by scripts/run_all.py and the
-analysis scripts; no manuscript or report archive is shipped.
+analysis scripts. The final Statistical Analysis project report PDF and source
+ZIP are shipped under docs/assets/; legacy manuscript archives are absent.
 """
 
 from __future__ import annotations
@@ -60,9 +61,11 @@ def main() -> int:
             check("GPU package contains code, rows, and note", needed <= names, str(sorted(needed - names)))
             check("GPU package integrity", z.testzip() is None)
 
-    # Report or manuscript archives are not part of this repository.
+    # Final project report is shipped; legacy manuscript archives are not.
     for rel in ("artifacts", "docs/assets/CerealBench.pdf", "docs/assets/CerealBench_ICML2027.zip"):
-        check(f"no report artifact shipped: {rel}", not (ROOT / rel).exists())
+        check(f"legacy report artifact absent: {rel}", not (ROOT / rel).exists())
+    for rel in ("docs/assets/CerealBench_DUT_Report_v9.pdf", "docs/assets/CerealBench_DUT_Report_v9.zip"):
+        check(f"final project report asset present: {rel}", (ROOT / rel).exists() and (ROOT / rel).stat().st_size > 0)
 
     print(f"Reproducibility audit: {len(failures)} failed")
     return 1 if failures else 0

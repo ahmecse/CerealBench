@@ -10,7 +10,11 @@ CerealBench is a reproducible empirical comparison of clustering algorithms on s
 
 Every method receives the same preprocessed matrix, shared evaluation metrics (SSE recomputed from final hard labels, silhouette score, ARI, NMI, and runtime), and statistical test protocol. Randomized methods run across 100 shared seeds, stability is measured over 100 data subsamples, and a five-seed GPU check verifies the official CUDA/Triton implementations against the audited CPU port.
 
-[Project Page](https://ahmecse.github.io/CerealBench/) | [GPU Reference Package](docs/assets/CerealBench_GPU.zip) | [Dataset (`cereal.csv`)](data/cereal.csv)
+[Project Page](https://ahmecse.github.io/CerealBench/) | [Statistical Analysis Project Report](docs/assets/CerealBench_DUT_Report_v9.pdf) | [GPU Reference Package](docs/assets/CerealBench_GPU.zip) | [Dataset (`cereal.csv`)](data/cereal.csv)
+
+## Statistical Analysis Project
+
+The final Multivariate Statistical Analysis course project report is available as a [17-page PDF](docs/assets/CerealBench_DUT_Report_v9.pdf) and as a [source ZIP](docs/assets/CerealBench_DUT_Report_v9.zip). It includes the DUT cover, the Chinese basic-information page, and the English report body. The code, data, and saved results in this repository remain the reproduction source.
 
 ## Key Results (`k = 6`, 100 Shared Seeds)
 
@@ -67,7 +71,7 @@ CerealBench/
 │   ├── abstract.html
 │   ├── index.html
 │   ├── styles.css
-│   └── assets/                   # GPU reference package, abstract PDF, citation file, four figures
+│   └── assets/                   # GPU reference, abstract PDF, citation file, project report PDF/ZIP, four figures
 ├── gpu/
 │   ├── README.md
 │   ├── REFERENCE.md

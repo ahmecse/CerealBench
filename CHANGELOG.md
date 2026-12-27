@@ -2,6 +2,21 @@
 
 All notable changes to CerealBench are recorded here. The format follows Keep a Changelog and the project uses semantic versioning for the software package.
 
+## [3.3.0] - 2026-12-27
+
+### Added
+
+- Final Statistical Analysis project report at `docs/assets/CerealBench_DUT_Report_v9.pdf` (17 pages) and its complete source ZIP at `docs/assets/CerealBench_DUT_Report_v9.zip`.
+- Project report action button on the project page and report links in the abstract page footer and README.
+- Kaggle 80 Cereals provenance in the project overview and abstract page, with the final 250-word abstract including the Kaggle dataset clause and verified statistical wording.
+
+### Changed
+
+- Project page overview and one-page abstract PDF updated to match the v9 report abstract.
+- Project page action row now covers GitHub, Abstract (1 page), Project report (PDF), Data CSV, BibTeX, and the GPU reference package.
+- Version bumped to 3.3.0.
+- Repository audit updated to allow the final v9 report assets while keeping legacy report archives out.
+
 ## [3.2.0] - 2026-12-27
 
 ### Added

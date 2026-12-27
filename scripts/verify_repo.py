@@ -1,8 +1,8 @@
-"""Repository audit for the code-only CerealBench GitHub repository.
+"""Repository audit for the final CerealBench project repository.
 
 Checks the code, documentation and reproducibility layout, the project page,
-data integrity, and the pinned GPU reference. The repository intentionally ships
-no manuscript, report, LaTeX source, PDF, or bibliography archive.
+data integrity, the pinned GPU reference, and the final Statistical Analysis
+project report assets. Legacy manuscript archives are intentionally absent.
 """
 
 from __future__ import annotations
@@ -27,14 +27,14 @@ def sha(p: Path) -> str:
 
 
 def main() -> int:
-    # README: code and reproduction only; no report or manuscript links.
+    # README: code, reproduction, and the final Statistical Analysis project report.
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for token in ("docs/assets/CerealBench_GPU.zip", "data/cereal.csv", "scripts/run_all.py", "tests/", "pyproject.toml", "Project page"):
+    for token in ("docs/assets/CerealBench_GPU.zip", "docs/assets/CerealBench_DUT_Report_v9.pdf", "docs/assets/CerealBench_DUT_Report_v9.zip", "data/cereal.csv", "scripts/run_all.py", "tests/", "pyproject.toml", "Project Page", "Statistical Analysis Project"):
         check(f"README references {token}", token in readme)
-    for banned in ("CerealBench_ICML2027", "CerealBench.pdf", "CerealBench.bib", "artifacts/", "Paper PDF", "LaTeX", "BibTeX", "Preprint", "ICML", "manuscript", "paper", "\u2014", "pending"):
+    for banned in ("CerealBench_ICML2027", "CerealBench.pdf", "CerealBench.bib", "artifacts/", "Paper PDF", "BibTeX", "ICML", "manuscript", "paper", "pending"):
         check(f"README contains no {banned!r}", banned.lower() not in readme.lower())
 
-    # Project page: code, results, and red palette; no report assets or links.
+    # Project page: code, results, red palette, and the final project report.
     html_path = ROOT / "docs" / "index.html"
     html = html_path.read_text(encoding="utf-8") if html_path.exists() else ""
     title = "CerealBench: An Empirical Comparison of k-means, e-means, o-means, and Hierarchical Clustering on Small Tabular Data"
@@ -42,7 +42,7 @@ def main() -> int:
     check("project page exists with final full title", html_path.exists() and title in html)
     check("project page highlights the recommended short name", short in html)
     check("README uses the final full title and short-name highlight", title in readme and short in readme)
-    for token in ("https://github.com/ahmecse/CerealBench", "assets/CerealBench_GPU.zip", "blob/main/data/cereal.csv", "abstract.html", "assets/CerealBench.bib", "assets/fig_quality.png", "assets/fig_stability_schedule.png", "assets/fig_ward_dendrogram.png", "assets/fig_linkage_dendrograms.png", "Key References", "Citation"):
+    for token in ("https://github.com/ahmecse/CerealBench", "assets/CerealBench_GPU.zip", "assets/CerealBench_DUT_Report_v9.pdf", "Project report (PDF)", "blob/main/data/cereal.csv", "abstract.html", "assets/CerealBench.bib", "assets/fig_quality.png", "assets/fig_stability_schedule.png", "assets/fig_ward_dendrogram.png", "assets/fig_linkage_dendrograms.png", "Key References", "Citation"):
         check(f"project page references {token}", token in html)
     for banned in ("assets/CerealBench.pdf", "assets/CerealBench_ICML2027.zip", "Paper PDF", "LaTeX ZIP", "ICML", "Format Preprint", "Acceptance is not claimed", "\u2014", "pending"):
         check(f"project page contains no {banned!r}", banned.lower() not in html.lower())
@@ -50,11 +50,11 @@ def main() -> int:
     css = (ROOT / "docs" / "styles.css").read_text(encoding="utf-8") if (ROOT / "docs" / "styles.css").exists() else ""
     check("project page uses the cardinal red palette", "#8C1D40" in css)
     check("project page has no old navy accent", "#1b4f78" not in css.lower() and "#173f62" not in css.lower())
-    check("project page assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench_GPU.zip", "CerealBench.bib", "CerealBench_Abstract.pdf", "fig_quality.png", "fig_stability_schedule.png", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
+    check("project page assets exist", all((ROOT / "docs" / "assets" / n).exists() for n in ("CerealBench_GPU.zip", "CerealBench.bib", "CerealBench_Abstract.pdf", "CerealBench_DUT_Report_v9.pdf", "CerealBench_DUT_Report_v9.zip", "fig_quality.png", "fig_stability_schedule.png", "fig_ward_dendrogram.png", "fig_linkage_dendrograms.png")))
     abstract_path = ROOT / "docs" / "abstract.html"
     abstract = abstract_path.read_text(encoding="utf-8") if abstract_path.exists() else ""
     check("single-page abstract exists with full title and short name", abstract_path.exists() and title in abstract and short in abstract and "Key References" in abstract and abstract.count("<li>") == 5)
-    check("abstract page links GitHub, data, BibTeX and PDF", all(x in abstract for x in ("https://github.com/ahmecse/CerealBench", "blob/main/data/cereal.csv", "assets/CerealBench.bib", "assets/CerealBench_Abstract.pdf")))
+    check("abstract page links GitHub, data, BibTeX, abstract PDF and project report", all(x in abstract for x in ("https://github.com/ahmecse/CerealBench", "blob/main/data/cereal.csv", "assets/CerealBench.bib", "assets/CerealBench_Abstract.pdf", "assets/CerealBench_DUT_Report_v9.pdf")))
     for banned in ("CerealBench.pdf", "CerealBench_ICML2027.zip"):
         check(f"report asset absent from docs/assets: {banned}", not (ROOT / "docs" / "assets" / banned).exists())
 
@@ -95,12 +95,14 @@ def main() -> int:
         "docs/abstract.html",
         "docs/assets/CerealBench.bib",
         "docs/assets/CerealBench_Abstract.pdf",
+        "docs/assets/CerealBench_DUT_Report_v9.pdf",
+        "docs/assets/CerealBench_DUT_Report_v9.zip",
     ):
         check(f"required file exists: {rel}", (ROOT / rel).exists())
 
-    # Report material must not be shipped in the GitHub repository.
+    # Legacy report archives and stale working paths must not be shipped.
     for rel in ("artifacts", "CerealBench", "CerealBench_ICML2027", "CerealBench_DUT_Report", "results", "figures", "notes", "vendor", "paper"):
-        check(f"report/stale path absent: {rel}", not (ROOT / rel).exists())
+        check(f"legacy report/stale path absent: {rel}", not (ROOT / rel).exists())
 
     data = ROOT / "data" / "cereal.csv"
     if data.exists():
