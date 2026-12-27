@@ -14,8 +14,6 @@ Every method receives the same preprocessed matrix, shared evaluation metrics (S
 
 ## Statistical Analysis Project
 
-The final Multivariate Statistical Analysis course project report is available as a [17-page PDF](docs/assets/CerealBench_DUT_Report_v9.pdf) and as a [source ZIP](docs/assets/CerealBench_DUT_Report_v9.zip). It includes the DUT cover, the Chinese basic-information page, and the English report body. The code, data, and saved results in this repository remain the reproduction source.
-
 ## Key Results (`k = 6`, 100 Shared Seeds)
 
 | Method | Mean SSE (SD) | Silhouette | Seed ARI | Subsample ARI | Beats Ward | CPU Runtime (ms) |
