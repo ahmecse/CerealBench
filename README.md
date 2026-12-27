@@ -10,7 +10,7 @@ CerealBench is a reproducible empirical comparison of clustering algorithms on s
 
 Every method receives the same preprocessed matrix, shared evaluation metrics (SSE recomputed from final hard labels, silhouette score, ARI, NMI, and runtime), and statistical test protocol. Randomized methods run across 100 shared seeds, stability is measured over 100 data subsamples, and a five-seed GPU check verifies the official CUDA/Triton implementations against the audited CPU port.
 
-[Project Page](https://ahmecse.github.io/CerealBench/) | [Statistical Analysis Project Report](docs/assets/CerealBench_DUT_Report_v9.pdf) | [GPU Reference Package](docs/assets/CerealBench_GPU.zip) | [Dataset (`cereal.csv`)](data/cereal.csv)
+[Project Page](https://ahmecse.github.io/CerealBench/) | [GPU Reference Package](docs/assets/CerealBench_GPU.zip) | [Dataset (`cereal.csv`)](data/cereal.csv)
 
 ## Statistical Analysis Project
 
